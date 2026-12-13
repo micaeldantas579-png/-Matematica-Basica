@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Conquista da Matemática</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* MENU DE FASES */
+    .menu-titulo {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .menu-subtitulo {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+
+    .btn-fase {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-fase:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .fase-nome {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .fase-desc {
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+
+    .fase-seta {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    /* TOPO DOS EXERCÍCIOS */
+    .barra-navegacao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .btn-voltar {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-voltar:hover {
+      background: #e2e8f0;
+    }
+
+    .contador {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .barra-fundo {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .barra-preenchimento {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .pergunta-titulo {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    /* VISOR COMUM */
+    .visor {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 26px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .base {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .expoente {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #ea580c;
+      vertical-align: super;
+      margin-left: 2px;
+    }
+
+    /* VISOR ESPECÍFICO DA FASE 2 */
+    .expressao-f2 {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .base-f2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .exp-f2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ea580c;
+      vertical-align: super;
+    }
+
+    .op-f2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 2px;
+    }
+
+    .paren-f2 {
+      font-size: 2.3rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .input-expoente {
+      width: 62px;
+      height: 44px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ea580c;
+      background: #fff7ed;
+      border: 2px dashed #ea580c;
+      border-radius: 10px;
+      text-align: center;
+      vertical-align: super;
+      outline: none;
+      margin-left: 4px;
+      transition: all 0.2s;
+    }
+
+    .input-expoente:focus {
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+    }
+
+    .legenda {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+
+    .tag-base { color: #2563eb; font-weight: 700; }
+    .tag-exp { color: #ea580c; font-weight: 700; }
+
+    /* INPUTS E BOTÕES */
+    .area-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 1.15rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #2563eb;
+    }
+
+    button.acao {
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    button.acao:active { transform: scale(0.98); }
+
+    .btn-verificar {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-verificar:hover { background: #1d4ed8; }
+
+    .btn-verificar-full {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .btn-proxima {
+      width: 100%;
+      margin-top: 14px;
+      background: #16a34a;
+      color: #ffffff;
+      display: none;
+    }
+
+    .btn-proxima:hover { background: #15803d; }
+
+    .ajuda-formato {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .feedback {
+      display: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .feedback.dica {
+      display: block;
+      background: #fffbeb;
+      border-left: 5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .feedback.acerto {
+      display: block;
+      background: #f0fdf4;
+      border-left: 5px solid #16a34a;
+      color: #166534;
+    }
+
+    .feedback.invalido {
+      display: block;
+      background: #fef2f2;
+      border-left: 5px solid #ef4444;
+      color: #991b1b;
+    }
+
+    /* TELA FINAL */
+    .tela-final {
+      display: none;
+      text-align: center;
+      padding: 16px 10px;
+    }
+
+    .tela-final h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .tela-final p {
+      color: #475569;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .botoes-finais {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-secundario {
+      background: #e2e8f0;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 1. TELA DO MENU -->
+    <div id="tela-menu">
+      <h1 class="menu-titulo">📐 Potências e Raízes</h1>
+      <p class="menu-subtitulo">Escolha uma fase para praticar passo a passo:</p>
+
+      <button class="btn-fase" onclick="abrirFase(1)">
+        <div>
+          <div class="fase-nome">Fase 1: Potência na Prática</div>
+          <div class="fase-desc">Inteiros, expoentes 0 e 1, frações e decimais</div>
+        </div>
+        <span class="fase-seta">→</span>
+      </button>
+
+      <button class="btn-fase" onclick="abrirFase(2)">
+        <div>
+          <div class="fase-nome">Fase 2: Propriedades (Atalhos)</div>
+          <div class="fase-desc">Multiplicação, divisão e potência de potência</div>
+        </div>
+        <span class="fase-seta">→</span>
+      </button>
+    </div>
+
+    <!-- 2. TELA DE EXERCÍCIOS -->
+    <div id="area-exercicio" style="display: none;">
+      <div class="barra-navegacao">
+        <button class="btn-voltar" onclick="voltarMenu()">← Menu</button>
+        <span id="contador" class="contador">Questão 1 de 6</span>
+      </div>
+
+      <div class="barra-fundo">
+        <div id="barra" class="barra-preenchimento"></div>
+      </div>
+
+      <p id="pergunta-titulo" class="pergunta-titulo"></p>
+
+      <!-- BLOCO VISUAL DA FASE 1 -->
+      <div id="bloco-fase1" style="display: none;">
+        <div class="visor">
+          <span id="f1-base" class="base"></span><sup id="f1-expoente" class="expoente"></sup>
+        </div>
+        <div class="legenda">
+          <span><span class="tag-base">● Base</span> (repete)</span>
+          <span><span class="tag-exp">● Expoente</span> (quantas vezes)</span>
+        </div>
+        <div class="area-input">
+          <input type="text" id="campo-f1" placeholder="Digite sua resposta..." autocomplete="off" />
+          <button id="btn-verificar-f1" class="acao btn-verificar" onclick="enviarResposta()">Verificar</button>
+        </div>
+        <p class="ajuda-formato">Digite apenas um formato: número com vírgula OU fração com barra.</p>
+      </div>
+
+      <!-- BLOCO VISUAL DA FASE 2 -->
+      <div id="bloco-fase2" style="display: none;">
+        <div class="visor">
+          <div id="visor-f2" class="expressao-f2"></div>
+        </div>
+        <div class="legenda">
+          <span><span class="tag-base">● Base conservada</span></span>
+          <span><span class="tag-exp">● Digite o novo expoente</span></span>
+        </div>
+        <button id="btn-verificar-f2" class="acao btn-verificar btn-verificar-full" onclick="enviarResposta()">
+          Verificar Expoente
+        </button>
+      </div>
+
+      <div id="caixa-feedback" class="feedback"></div>
+
+      <button id="btn-proxima" class="acao btn-proxima" onclick="irParaProxima()">Próxima Questão →</button>
+    </div>
+
+    <!-- 3. TELA FINAL -->
+    <div id="tela-final" class="tela-final">
+      <h2 id="final-titulo">🏆 Fase Concluída!</h2>
+      <p id="final-texto"></p>
+      <div class="botoes-finais">
+        <button class="acao btn-verificar" onclick="reiniciarTreino()">Treinar Esta Fase Novamente</button>
+        <button class="acao btn-secundario" onclick="voltarMenu()">Voltar ao Menu de Fases</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let faseAtiva = 1;
+    const campoF1 = document.getElementById("campo-f1");
+    const btnVerificarF1 = document.getElementById("btn-verificar-f1");
+    const btnVerificarF2 = document.getElementById("btn-verificar-f2");
+    const btnProxima = document.getElementById("btn-proxima");
+    const caixaFeedback = document.getElementById("caixa-feedback");
+
+    campoF1.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !campoF1.disabled) enviarResposta();
+    });
+
+    function mostrarSecao(id) {
+      document.getElementById("tela-menu").style.display = id === "tela-menu" ? "block" : "none";
+      document.getElementById("area-exercicio").style.display = id === "area-exercicio" ? "block" : "none";
+      document.getElementById("tela-final").style.display = id === "tela-final" ? "block" : "none";
+    }
+
+    function voltarMenu() {
+      mostrarSecao("tela-menu");
+    }
+
+    async function abrirFase(numero) {
+      faseAtiva = numero;
+      const dados = await window.pywebview.api.iniciar_fase(numero);
+      atualizarTela(dados);
+    }
+
+    function montarExpressaoFase2(dados) {
+      const container = document.getElementById("visor-f2");
+      container.innerHTML = "";
+      const b = dados.base;
+      const vis = dados.visiveis;
+
+      let html = "";
+
+      if (dados.regra === "multiplicacao" || dados.regra === "divisao") {
+        const simbolo = dados.regra === "multiplicacao" ? "×" : ":";
+        html = vis
+          .map((e) => {
+            const expHtml = e !== null ? `<sup class="exp-f2">${e}</sup>` : "";
+            return `<span><span class="base-f2">${b}</span>${expHtml}</span>`;
+          })
+          .join(`<span class="op-f2">${simbolo}</span>`);
+      } else if (dados.regra === "potencia_de_potencia") {
+        html = `<span><span class="paren-f2">(</span><span class="base-f2">${b}</span><sup class="exp-f2">${vis[0]}</sup><span class="paren-f2">)</span><sup class="exp-f2">${vis[1]}</sup></span>`;
+      }
+
+      // Lado direito da igualdade: base azul pronta + caixinha laranja para o expoente
+      html += `<span class="op-f2">=</span>`;
+      html += `<span><span class="base-f2">${b}</span><input type="text" id="campo-f2" class="input-expoente" placeholder="?" autocomplete="off" /></span>`;
+
+      container.innerHTML = html;
+
+      const campoF2 = document.getElementById("campo-f2");
+      campoF2.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !campoF2.disabled) enviarResposta();
+      });
+      campoF2.focus();
+    }
+
+    function atualizarTela(dados) {
+      if (dados.finalizado) {
+        mostrarSecao("tela-final");
+        document.getElementById("final-titulo").textContent = `🏆 Fase ${dados.fase} Concluída!`;
+        document.getElementById("final-texto").textContent =
+          dados.fase === 1
+            ? "Você dominou potências com inteiros, expoentes 0 e 1, frações e decimais!"
+            : "Você dominou os atalhos de multiplicação, divisão e potência de potência!";
+        return;
+      }
+
+      mostrarSecao("area-exercicio");
+      document.getElementById("contador").textContent = `Questão ${dados.numero} de ${dados.total}`;
+      const percentual = ((dados.numero - 1) / dados.total) * 100;
+      document.getElementById("barra").style.width = `${percentual}%`;
+
+      caixaFeedback.className = "feedback";
+      caixaFeedback.textContent = "";
+      btnProxima.style.display = "none";
+
+      if (dados.fase === 1) {
+        document.getElementById("pergunta-titulo").textContent = "Qual é o resultado da potência abaixo?";
+        document.getElementById("bloco-fase1").style.display = "block";
+        document.getElementById("bloco-fase2").style.display = "none";
+
+        document.getElementById("f1-base").textContent = dados.base;
+        document.getElementById("f1-expoente").textContent = dados.expoente;
+
+        campoF1.value = "";
+        campoF1.disabled = false;
+        btnVerificarF1.style.display = "inline-block";
+        campoF1.focus();
+      } else {
+        document.getElementById("pergunta-titulo").textContent = "Reduza a uma única potência:";
+        document.getElementById("bloco-fase1").style.display = "none";
+        document.getElementById("bloco-fase2").style.display = "block";
+
+        btnVerificarF2.style.display = "block";
+        montarExpressaoFase2(dados);
+      }
+    }
+
+    async function enviarResposta() {
+      const campoAtual = faseAtiva === 1 ? campoF1 : document.getElementById("campo-f2");
+      const resposta = await window.pywebview.api.verificar_resposta(campoAtual.value);
+
+      caixaFeedback.className = `feedback ${resposta.status}`;
+      caixaFeedback.textContent = resposta.mensagem;
+
+      if (resposta.status === "acerto") {
+        campoAtual.disabled = true;
+        if (faseAtiva === 1) btnVerificarF1.style.display = "none";
+        else btnVerificarF2.style.display = "none";
+        btnProxima.style.display = "block";
+        btnProxima.focus();
+      } else {
+        campoAtual.select();
+      }
+    }
+
+    async function irParaProxima() {
+      const dados = await window.pywebview.api.proxima_questao();
+      atualizarTela(dados);
+    }
+
+    async function reiniciarTreino() {
+      const dados = await window.pywebview.api.reiniciar();
+      atualizarTela(dados);
+    }
+  </script>
+</body>
+</html>
