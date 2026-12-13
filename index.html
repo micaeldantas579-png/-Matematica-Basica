@@ -56,16 +56,19 @@
       padding: 18px 20px;
       margin-bottom: 14px;
       cursor: pointer;
+      outline: none;
       transition: all 0.2s;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .btn-fase:hover {
+    .btn-fase:hover,
+    .btn-fase:focus {
       border-color: #2563eb;
       background: #eff6ff;
       transform: translateY(-2px);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
     }
 
     .fase-nome {
@@ -120,11 +123,17 @@
       font-size: 0.83rem;
       font-weight: 600;
       border: none;
+      outline: none;
       cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s;
     }
 
     .btn-topo:hover {
       background: #e2e8f0;
+    }
+
+    .btn-topo:focus {
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25);
     }
 
     .badge-revisao {
@@ -206,6 +215,7 @@
       vertical-align: super;
       outline: none;
       margin-left: 4px;
+      transition: box-shadow 0.2s, border-style 0.2s;
     }
 
     .input-expoente:focus {
@@ -239,9 +249,13 @@
       border: 2px solid #cbd5e1;
       border-radius: 12px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input[type="text"]:focus { border-color: #2563eb; }
+    input[type="text"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
 
     button.acao {
       padding: 14px 20px;
@@ -249,14 +263,16 @@
       font-weight: 700;
       border: none;
       border-radius: 12px;
+      outline: none; /* Remove a borda preta padrão */
       cursor: pointer;
-      transition: transform 0.1s;
+      transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
     }
 
     button.acao:active { transform: scale(0.98); }
 
     .btn-verificar { background: #2563eb; color: #ffffff; }
     .btn-verificar:hover { background: #1d4ed8; }
+    .btn-verificar:focus { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
     .btn-verificar-full { width: 100%; margin-bottom: 14px; }
 
     .btn-proxima {
@@ -267,12 +283,18 @@
       display: none;
     }
     .btn-proxima:hover { background: #15803d; }
+    .btn-proxima:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35); /* Brilho verde discreto */
+    }
 
     .btn-revisar { background: #ea580c; color: #ffffff; }
     .btn-revisar:hover { background: #c2410c; }
+    .btn-revisar:focus { box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.35); }
 
     .btn-secundario { background: #e2e8f0; color: #334155; }
     .btn-secundario:hover { background: #cbd5e1; }
+    .btn-secundario:focus { box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.4); }
 
     .ajuda-formato {
       font-size: 0.8rem;
