@@ -1,4 +1,5 @@
 import os
+import random
 import webview
 from fractions import Fraction
 from decimal import Decimal
@@ -13,8 +14,86 @@ def montar_socorro_final(explicacao, resposta_final):
     return (
         f"🔓 Dica Final (3/3): Sem problemas, vamos destravar juntos!\n"
         f"{explicacao}\n"
-        f"👉 Digite {resposta_final} para avançar!"
+        f"👉 Digite {resposta_final} para avançar! (Esta questão entrará na sua revisão no final.)"
     )
+
+
+# ==========================================
+# GERADORES ALEATÓRIOS CONTROLADOS
+# ==========================================
+
+def gerar_questao_fase1(slot):
+    """Gera uma questão amigável para cada um dos 6 tipos da Fase 1."""
+    if slot == 0:  # Inteiro comum
+        base = random.choice(["2", "3", "4", "5"])
+        exp = random.choice([2, 3])
+        return {"base": base, "expoente": exp, "tipo": "inteiro", "slot": slot}
+
+    if slot == 1:  # Expoente 0
+        base = str(random.randint(2, 20))
+        return {"base": base, "expoente": 0, "tipo": "inteiro", "slot": slot}
+
+    if slot == 2:  # Expoente 1
+        base = str(random.randint(2, 25))
+        return {"base": base, "expoente": 1, "tipo": "inteiro", "slot": slot}
+
+    if slot == 3:  # Base 10
+        exp = random.choice([2, 3, 4])
+        return {"base": "10", "expoente": exp, "tipo": "inteiro", "slot": slot}
+
+    if slot == 4:  # Fração
+        base = random.choice(["1/2", "1/3", "2/3", "1/4", "2/5", "3/4"])
+        exp = random.choice([2, 3]) if base == "1/2" else 2
+        return {"base": base, "expoente": exp, "tipo": "fracao", "slot": slot}
+
+    # slot == 5: Decimal
+    base = random.choice(["0,2", "0,3", "0,4", "0,5", "1,1", "1,2"])
+    exp = random.choice([2, 3]) if base in ("0,2", "0,5") else 2
+    return {"base": base, "expoente": exp, "tipo": "decimal", "slot": slot}
+
+
+def gerar_questao_fase2(slot):
+    """Gera uma questão amigável para cada um dos 6 tipos da Fase 2."""
+    if slot == 0:  # 1ª Propriedade: Multiplicação (2 fatores)
+        base = random.choice(["2", "3", "5", "7", "9"])
+        e1 = random.randint(2, 7)
+        e2 = random.randint(2, 6)
+        return {"regra": "multiplicacao", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
+
+    if slot == 1:  # 2ª Propriedade: Divisão (inteiros)
+        base = random.choice(["4", "6", "7", "8", "10"])
+        e1 = random.randint(5, 12)
+        e2 = random.randint(2, e1 - 1)
+        return {"regra": "divisao", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
+
+    if slot == 2:  # 3ª Propriedade: Potência de potência
+        base = random.choice(["2", "3", "5", "6", "7"])
+        e1 = random.randint(2, 5)
+        e2 = random.randint(2, 4)
+        return {"regra": "potencia_de_potencia", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
+
+    if slot == 3:  # 1ª Propriedade com expoente invisível 1
+        base = random.choice(["2", "3", "5", "10"])
+        e1 = random.randint(2, 9)
+        e3 = random.randint(2, 6)
+        return {"regra": "multiplicacao", "base": base, "expoentes": [e1, 1, e3], "visiveis": [e1, None, e3], "slot": slot}
+
+    if slot == 4:  # 2ª Propriedade com decimal ou fração
+        base = random.choice(["(0,6)", "(0,5)", "(1/2)", "(2/3)"])
+        e1 = random.randint(6, 12)
+        e2 = random.randint(2, e1 - 2)
+        return {"regra": "divisao", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
+
+    # slot == 5: 3ª Propriedade com bases variadas
+    base = random.choice(["11", "13", "(0,4)", "(1/3)"])
+    e1 = random.randint(2, 6)
+    e2 = random.randint(2, 5)
+    return {"regra": "potencia_de_potencia", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
+
+
+def gerar_lista_fase(numero_fase):
+    gerador = gerar_questao_fase1 if numero_fase == 1 else gerar_questao_fase2
+    return [gerador(slot) for slot in range(6)]
 
 
 # ==========================================
@@ -42,7 +121,6 @@ def formatar_base(base_str, tipo):
 
 
 def gerar_passo_a_passo(base_frac, expoente, tipo):
-    """Nível 2: faz as contas intermediárias e deixa só o último passo em aberto."""
     if tipo == "fracao":
         num_passos = " x ".join([str(base_frac.numerator)] * expoente)
         den_passos = " x ".join([str(base_frac.denominator)] * expoente)
@@ -70,7 +148,6 @@ def gerar_passo_a_passo(base_frac, expoente, tipo):
 
 
 def gerar_resolucao_completa(base_frac, expoente, tipo):
-    """Nível 3: mostra todas as multiplicações fechadas até o resultado final."""
     if tipo == "fracao":
         num_res = base_frac.numerator ** expoente
         den_res = base_frac.denominator ** expoente
@@ -102,11 +179,9 @@ def avaliar_fase1(base_str, expoente, tipo, resposta, numero_erro):
     base_exib = formatar_base(base_str, tipo)
     correta_txt = formatar_numero(correta, tipo)
 
-    # 0. Acerto
     if resposta == correta:
         return True, f"🎉 Mandou bem! {base_exib}^{expoente} é realmente {correta_txt}."
 
-    # Nível 3 (Socorro garantido a partir do 3º erro)
     if numero_erro >= 3:
         if expoente == 0:
             explicacao = f"Por regra matemática, qualquer número diferente de zero elevado a 0 vale 1. Logo, {base_exib}^0 = 1."
@@ -118,7 +193,6 @@ def avaliar_fase1(base_str, expoente, tipo, resposta, numero_erro):
                 explicacao += f"\n✨ Na base 10: o número 1 seguido de {expoente} zeros dá {correta_txt}."
         return False, montar_socorro_final(explicacao, correta_txt)
 
-    # Casos especiais: expoente 0 (Níveis 1 e 2)
     if expoente == 0:
         if numero_erro == 1:
             return False, (
@@ -130,7 +204,6 @@ def avaliar_fase1(base_str, expoente, tipo, resposta, numero_erro):
             f"Qual número você deve digitar para {base_exib}^0?"
         )
 
-    # Casos especiais: expoente 1 (Níveis 1 e 2)
     if expoente == 1:
         if numero_erro == 1:
             return False, (
@@ -142,7 +215,6 @@ def avaliar_fase1(base_str, expoente, tipo, resposta, numero_erro):
             f"Qual é a base de {base_exib}^1?"
         )
 
-    # Expoentes >= 2 — Nível 1
     if numero_erro == 1:
         passos = " x ".join([base_exib] * expoente)
         if resposta == base_frac * expoente:
@@ -157,14 +229,11 @@ def avaliar_fase1(base_str, expoente, tipo, resposta, numero_erro):
             dica += "\n(Multiplique o número de cima pelo de cima, e o de baixo pelo de baixo.)"
         return False, dica
 
-    # Expoentes >= 2 — Nível 2
     detalhes = gerar_passo_a_passo(base_frac, expoente, tipo)
     mensagem = f"💡 Dica (2/3): Vamos fazer juntos por partes!\n{detalhes}"
 
     if base_frac == 10:
-        mensagem += (
-            f"\n✨ Truque da Base 10: escreva o número 1 seguido de {expoente} zeros!"
-        )
+        mensagem += f"\n✨ Truque da Base 10: escreva o número 1 seguido de {expoente} zeros!"
 
     return False, mensagem
 
@@ -179,7 +248,6 @@ def avaliar_fase2(item, resp_exp, numero_erro):
     exps = item["expoentes"]
     visiveis = item.get("visiveis", exps)
 
-    # 1ª Propriedade: Multiplicação de mesma base (soma expoentes)
     if regra == "multiplicacao":
         correto = sum(exps)
         conta_txt = " + ".join(str(e) for e in exps)
@@ -213,7 +281,6 @@ def avaliar_fase2(item, resp_exp, numero_erro):
                 "conservamos a base e SOMAMOS os expoentes."
             )
 
-        # Nível 2
         if None in visiveis:
             return False, (
                 f"💡 Dica (2/3): O {base} sozinho equivale a {base}¹ (expoente 1).\n"
@@ -221,7 +288,6 @@ def avaliar_fase2(item, resp_exp, numero_erro):
             )
         return False, f"💡 Dica (2/3): Faça a soma direta dos expoentes: {conta_txt} = ?"
 
-    # 2ª Propriedade: Divisão de mesma base (subtrai expoentes)
     if regra == "divisao":
         correto = exps[0] - exps[1]
 
@@ -245,7 +311,6 @@ def avaliar_fase2(item, resp_exp, numero_erro):
 
         return False, f"💡 Dica (2/3): Faça a subtração dos expoentes: {exps[0]} - {exps[1]} = ?"
 
-    # 3ª Propriedade: Potência de potência (multiplica expoentes)
     if regra == "potencia_de_potencia":
         correto = exps[0] * exps[1]
 
@@ -276,73 +341,104 @@ def avaliar_fase2(item, resp_exp, numero_erro):
 
 
 # ==========================================
-# PONTE API (PYTHON <-> HTML/JS)
+# PONTE API (ESTADO SALVO POR FASE)
 # ==========================================
 
 class Api:
     def __init__(self):
-        self.fase1_exercicios = [
-            {"base": "2", "expoente": 3, "tipo": "inteiro"},
-            {"base": "5", "expoente": 0, "tipo": "inteiro"},
-            {"base": "6", "expoente": 1, "tipo": "inteiro"},
-            {"base": "10", "expoente": 3, "tipo": "inteiro"},
-            {"base": "1/3", "expoente": 2, "tipo": "fracao"},
-            {"base": "0,5", "expoente": 4, "tipo": "decimal"},
-        ]
-
-        self.fase2_exercicios = [
-            {"regra": "multiplicacao", "base": "7", "expoentes": [5, 4], "visiveis": [5, 4]},
-            {"regra": "divisao", "base": "8", "expoentes": [5, 4], "visiveis": [5, 4]},
-            {"regra": "potencia_de_potencia", "base": "5", "expoentes": [2, 3], "visiveis": [2, 3]},
-            {"regra": "multiplicacao", "base": "10", "expoentes": [9, 1, 3], "visiveis": [9, None, 3]},
-            {"regra": "divisao", "base": "(0,6)", "expoentes": [10, 7], "visiveis": [10, 7]},
-            {"regra": "potencia_de_potencia", "base": "13", "expoentes": [2, 6], "visiveis": [2, 6]},
-        ]
-
         self.fase_atual = 1
-        self.indice = 0
-        self.erros = 0
+        self.estados = {
+            1: self._criar_estado_novo(1),
+            2: self._criar_estado_novo(2),
+        }
 
-    def iniciar_fase(self, numero_fase):
+    def _criar_estado_novo(self, numero_fase):
+        return {
+            "exercicios": gerar_lista_fase(numero_fase),
+            "indice": 0,
+            "erros": 0,
+            "ultima_resposta": None,
+            "acertos_sem_socorro": 0,
+            "para_revisar": [],
+            "modo_revisao": False,
+            "acertou_atual": False,
+            "iniciada": False,
+        }
+
+    def obter_resumo_menu(self):
+        """Envia o status de cada fase para exibir nos cartões do Menu."""
+        resumo = {}
+        for num in (1, 2):
+            est = self.estados[num]
+            total = len(est["exercicios"])
+            if not est["iniciada"]:
+                texto = "Pronto para começar"
+            elif est["indice"] >= total:
+                texto = f"Concluída ({est['acertos_sem_socorro']}/{total} sem dica final)"
+            else:
+                prefixo = "Revisão" if est["modo_revisao"] else "Em andamento"
+                texto = f"{prefixo}: Questão {est['indice'] + 1} de {total}"
+            resumo[str(num)] = texto
+        return resumo
+
+    def abrir_fase(self, numero_fase):
+        """Abre a fase continuando exatamente de onde o aluno parou."""
         self.fase_atual = numero_fase
-        self.indice = 0
-        self.erros = 0
+        est = self.estados[numero_fase]
+        est["iniciada"] = True
+
+        # Se o aluno já tinha acertado a questão antes de ir ao menu, avança automaticamente
+        if est["acertou_atual"]:
+            est["indice"] += 1
+            est["erros"] = 0
+            est["ultima_resposta"] = None
+            est["acertou_atual"] = False
+
         return self.obter_questao_atual()
 
     def obter_questao_atual(self):
-        lista = self.fase1_exercicios if self.fase_atual == 1 else self.fase2_exercicios
+        est = self.estados[self.fase_atual]
+        lista = est["exercicios"]
 
-        if self.indice >= len(lista):
+        if est["indice"] >= len(lista):
             return {
                 "finalizado": True,
                 "fase": self.fase_atual,
                 "total": len(lista),
+                "acertos_sem_socorro": est["acertos_sem_socorro"],
+                "qtd_revisar": len(est["para_revisar"]),
+                "modo_revisao": est["modo_revisao"],
             }
 
-        item = lista[self.indice]
-
-        if self.fase_atual == 1:
-            return {
-                "finalizado": False,
-                "fase": 1,
-                "numero": self.indice + 1,
-                "total": len(lista),
-                "base": formatar_base(item["base"], item["tipo"]),
-                "expoente": item["expoente"],
-            }
-
-        return {
+        item = lista[est["indice"]]
+        base_payload = {
             "finalizado": False,
-            "fase": 2,
-            "numero": self.indice + 1,
+            "fase": self.fase_atual,
+            "numero": est["indice"] + 1,
             "total": len(lista),
-            "regra": item["regra"],
-            "base": item["base"],
-            "visiveis": item["visiveis"],
+            "modo_revisao": est["modo_revisao"],
         }
 
+        if self.fase_atual == 1:
+            base_payload["base"] = formatar_base(item["base"], item["tipo"])
+            base_payload["expoente"] = item["expoente"]
+        else:
+            base_payload["regra"] = item["regra"]
+            base_payload["base"] = item["base"]
+            base_payload["visiveis"] = item["visiveis"]
+
+        return base_payload
+
     def verificar_resposta(self, entrada):
+        est = self.estados[self.fase_atual]
         texto = entrada.strip()
+
+        # Trava contra Enter duplo / resposta repetida
+        if texto and texto == est["ultima_resposta"]:
+            return {
+                "status": "invalido",
+                "mensagem": "⚠️ Você acabou de tentar essa mesma resposta. Digite um valor diferente para não gastar dicas!",
+            }
 
         if self.fase_atual == 1:
             try:
@@ -360,9 +456,9 @@ class Api:
                     "mensagem": "⚠️ Ops! Digite apenas números válidos.",
                 }
 
-            item = self.fase1_exercicios[self.indice]
+            item = est["exercicios"][est["indice"]]
             acertou, mensagem = avaliar_fase1(
-                item["base"], item["expoente"], item["tipo"], palpite, self.erros + 1
+                item["base"], item["expoente"], item["tipo"], palpite, est["erros"] + 1
             )
         else:
             try:
@@ -375,23 +471,66 @@ class Api:
                     "mensagem": "⚠️ Ops! Digite apenas um número inteiro no campo do expoente.",
                 }
 
-            item = self.fase2_exercicios[self.indice]
-            acertou, mensagem = avaliar_fase2(item, palpite_exp, self.erros + 1)
+            item = est["exercicios"][est["indice"]]
+            acertou, mensagem = avaliar_fase2(item, palpite_exp, est["erros"] + 1)
 
         if acertou:
+            if not est["acertou_atual"]:
+                est["acertou_atual"] = True
+                if est["erros"] < 3:
+                    est["acertos_sem_socorro"] += 1
+                else:
+                    est["para_revisar"].append(item)
             return {"status": "acerto", "mensagem": mensagem}
         else:
-            self.erros += 1
+            est["ultima_resposta"] = texto
+            est["erros"] += 1
             return {"status": "dica", "mensagem": mensagem}
 
-    def proxima_questao(self):
-        self.indice += 1
-        self.erros = 0
+    def trocar_questao_atual(self):
+        """Gera uma nova questão aleatória do mesmo tipo no lugar da atual."""
+        est = self.estados[self.fase_atual]
+        atual = est["exercicios"][est["indice"]]
+        slot = atual["slot"]
+        gerador = gerar_questao_fase1 if self.fase_atual == 1 else gerar_questao_fase2
+
+        nova = gerador(slot)
+        for _ in range(5):
+            if nova != atual:
+                break
+            nova = gerador(slot)
+
+        est["exercicios"][est["indice"]] = nova
+        est["erros"] = 0
+        est["ultima_resposta"] = None
+        est["acertou_atual"] = False
         return self.obter_questao_atual()
 
-    def reiniciar(self):
-        self.indice = 0
-        self.erros = 0
+    def proxima_questao(self):
+        est = self.estados[self.fase_atual]
+        est["indice"] += 1
+        est["erros"] = 0
+        est["ultima_resposta"] = None
+        est["acertou_atual"] = False
+        return self.obter_questao_atual()
+
+    def iniciar_revisao(self):
+        """Cria uma rodada extra só com as questões que usaram a Dica Final."""
+        est = self.estados[self.fase_atual]
+        est["exercicios"] = list(est["para_revisar"])
+        est["para_revisar"] = []
+        est["indice"] = 0
+        est["erros"] = 0
+        est["ultima_resposta"] = None
+        est["acertos_sem_socorro"] = 0
+        est["modo_revisao"] = True
+        est["acertou_atual"] = False
+        return self.obter_questao_atual()
+
+    def reiniciar_novos_exercicios(self):
+        """Zera a fase atual e sorteia 6 questões inéditas."""
+        self.estados[self.fase_atual] = self._criar_estado_novo(self.fase_atual)
+        self.estados[self.fase_atual]["iniciada"] = True
         return self.obter_questao_atual()
 
 
@@ -401,11 +540,11 @@ if __name__ == "__main__":
     caminho_html = os.path.join(pasta_atual, "index.html")
 
     webview.create_window(
-        "A Conquista da Matemática — Módulo 1",
+        "Módulo 1: Potências — A Conquista da Matemática",
         url=caminho_html,
         js_api=api,
-        width=600,
-        height=700,
-        min_size=(500, 600),
+        width=620,
+        height=720,
+        min_size=(520, 620),
     )
     webview.start()

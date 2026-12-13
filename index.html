@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A Conquista da Matemática</title>
+  <title>Módulo 1: Potências</title>
   <style>
     * {
       box-sizing: border-box;
@@ -25,7 +25,7 @@
     .card {
       background: #ffffff;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       border-radius: 20px;
       padding: 28px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
@@ -34,7 +34,7 @@
     /* MENU DE FASES */
     .menu-titulo {
       text-align: center;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 800;
       color: #1e293b;
       margin-bottom: 6px;
@@ -78,6 +78,17 @@
     .fase-desc {
       font-size: 0.88rem;
       color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .fase-status {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #2563eb;
+      background: #dbeafe;
+      padding: 3px 10px;
+      border-radius: 99px;
     }
 
     .fase-seta {
@@ -91,22 +102,39 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
-    .btn-voltar {
+    .grupo-esquerda {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-topo {
       background: #f1f5f9;
       color: #475569;
       padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       border: none;
       cursor: pointer;
     }
 
-    .btn-voltar:hover {
+    .btn-topo:hover {
       background: #e2e8f0;
+    }
+
+    .badge-revisao {
+      display: none;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
     }
 
     .contador {
@@ -139,7 +167,7 @@
       margin-bottom: 14px;
     }
 
-    /* VISOR COMUM */
+    /* VISORES */
     .visor {
       background: #f8fafc;
       border: 2px solid #e2e8f0;
@@ -149,21 +177,9 @@
       margin-bottom: 12px;
     }
 
-    .base {
-      font-size: 3.2rem;
-      font-weight: 800;
-      color: #2563eb;
-    }
+    .base { font-size: 3.2rem; font-weight: 800; color: #2563eb; }
+    .expoente { font-size: 1.7rem; font-weight: 800; color: #ea580c; vertical-align: super; margin-left: 2px; }
 
-    .expoente {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: #ea580c;
-      vertical-align: super;
-      margin-left: 2px;
-    }
-
-    /* VISOR ESPECÍFICO DA FASE 2 */
     .expressao-f2 {
       display: flex;
       justify-content: center;
@@ -172,31 +188,10 @@
       gap: 8px;
     }
 
-    .base-f2 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #2563eb;
-    }
-
-    .exp-f2 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #ea580c;
-      vertical-align: super;
-    }
-
-    .op-f2 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: #64748b;
-      margin: 0 2px;
-    }
-
-    .paren-f2 {
-      font-size: 2.3rem;
-      font-weight: 600;
-      color: #94a3b8;
-    }
+    .base-f2 { font-size: 2.2rem; font-weight: 800; color: #2563eb; }
+    .exp-f2 { font-size: 1.3rem; font-weight: 800; color: #ea580c; vertical-align: super; }
+    .op-f2 { font-size: 1.8rem; font-weight: 700; color: #64748b; margin: 0 2px; }
+    .paren-f2 { font-size: 2.3rem; font-weight: 600; color: #94a3b8; }
 
     .input-expoente {
       width: 62px;
@@ -211,7 +206,6 @@
       vertical-align: super;
       outline: none;
       margin-left: 4px;
-      transition: all 0.2s;
     }
 
     .input-expoente:focus {
@@ -247,9 +241,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
-      border-color: #2563eb;
-    }
+    input[type="text"]:focus { border-color: #2563eb; }
 
     button.acao {
       padding: 14px 20px;
@@ -263,17 +255,9 @@
 
     button.acao:active { transform: scale(0.98); }
 
-    .btn-verificar {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
+    .btn-verificar { background: #2563eb; color: #ffffff; }
     .btn-verificar:hover { background: #1d4ed8; }
-
-    .btn-verificar-full {
-      width: 100%;
-      margin-bottom: 14px;
-    }
+    .btn-verificar-full { width: 100%; margin-bottom: 14px; }
 
     .btn-proxima {
       width: 100%;
@@ -282,8 +266,13 @@
       color: #ffffff;
       display: none;
     }
-
     .btn-proxima:hover { background: #15803d; }
+
+    .btn-revisar { background: #ea580c; color: #ffffff; }
+    .btn-revisar:hover { background: #c2410c; }
+
+    .btn-secundario { background: #e2e8f0; color: #334155; }
+    .btn-secundario:hover { background: #cbd5e1; }
 
     .ajuda-formato {
       font-size: 0.8rem;
@@ -301,42 +290,42 @@
       white-space: pre-line;
     }
 
-    .feedback.dica {
-      display: block;
-      background: #fffbeb;
-      border-left: 5px solid #f59e0b;
-      color: #92400e;
-    }
+    .feedback.dica { display: block; background: #fffbeb; border-left: 5px solid #f59e0b; color: #92400e; }
+    .feedback.acerto { display: block; background: #f0fdf4; border-left: 5px solid #16a34a; color: #166534; }
+    .feedback.invalido { display: block; background: #fef2f2; border-left: 5px solid #ef4444; color: #991b1b; }
 
-    .feedback.acerto {
-      display: block;
-      background: #f0fdf4;
-      border-left: 5px solid #16a34a;
-      color: #166534;
-    }
-
-    .feedback.invalido {
-      display: block;
-      background: #fef2f2;
-      border-left: 5px solid #ef4444;
-      color: #991b1b;
-    }
-
-    /* TELA FINAL */
+    /* TELA FINAL COM PLACAR HONESTO */
     .tela-final {
       display: none;
       text-align: center;
-      padding: 16px 10px;
+      padding: 12px 6px;
     }
 
-    .tela-final h2 {
-      font-size: 1.6rem;
-      margin-bottom: 10px;
+    .tela-final h2 { font-size: 1.55rem; margin-bottom: 12px; }
+
+    .placar-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .placar-numero {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .placar-legenda {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 4px;
     }
 
     .tela-final p {
       color: #475569;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       line-height: 1.5;
     }
 
@@ -345,24 +334,20 @@
       flex-direction: column;
       gap: 10px;
     }
-
-    .btn-secundario {
-      background: #e2e8f0;
-      color: #334155;
-    }
   </style>
 </head>
 <body>
   <div class="card">
     <!-- 1. TELA DO MENU -->
     <div id="tela-menu">
-      <h1 class="menu-titulo">📐 Potências e Raízes</h1>
+      <h1 class="menu-titulo">📐 Módulo 1: Potências</h1>
       <p class="menu-subtitulo">Escolha uma fase para praticar passo a passo:</p>
 
       <button class="btn-fase" onclick="abrirFase(1)">
         <div>
           <div class="fase-nome">Fase 1: Potência na Prática</div>
           <div class="fase-desc">Inteiros, expoentes 0 e 1, frações e decimais</div>
+          <span id="status-fase1" class="fase-status">Pronto para começar</span>
         </div>
         <span class="fase-seta">→</span>
       </button>
@@ -371,6 +356,7 @@
         <div>
           <div class="fase-nome">Fase 2: Propriedades (Atalhos)</div>
           <div class="fase-desc">Multiplicação, divisão e potência de potência</div>
+          <span id="status-fase2" class="fase-status">Pronto para começar</span>
         </div>
         <span class="fase-seta">→</span>
       </button>
@@ -379,7 +365,13 @@
     <!-- 2. TELA DE EXERCÍCIOS -->
     <div id="area-exercicio" style="display: none;">
       <div class="barra-navegacao">
-        <button class="btn-voltar" onclick="voltarMenu()">← Menu</button>
+        <div class="grupo-esquerda">
+          <button class="btn-topo" onclick="voltarMenu()">← Menu</button>
+          <button id="btn-trocar" class="btn-topo" onclick="trocarQuestao()" title="Gerar outra conta deste mesmo tipo">
+            🔄 Trocar questão
+          </button>
+        </div>
+        <span id="badge-revisao" class="badge-revisao">🔁 Revisão</span>
         <span id="contador" class="contador">Questão 1 de 6</span>
       </div>
 
@@ -424,13 +416,27 @@
       <button id="btn-proxima" class="acao btn-proxima" onclick="irParaProxima()">Próxima Questão →</button>
     </div>
 
-    <!-- 3. TELA FINAL -->
+    <!-- 3. TELA FINAL (PLACAR HONESTO) -->
     <div id="tela-final" class="tela-final">
-      <h2 id="final-titulo">🏆 Fase Concluída!</h2>
+      <h2 id="final-titulo"></h2>
+
+      <div class="placar-box">
+        <div id="placar-numero" class="placar-numero">0 / 6</div>
+        <div class="placar-legenda">questões acertadas sem precisar da Dica Final</div>
+      </div>
+
       <p id="final-texto"></p>
+
       <div class="botoes-finais">
-        <button class="acao btn-verificar" onclick="reiniciarTreino()">Treinar Esta Fase Novamente</button>
-        <button class="acao btn-secundario" onclick="voltarMenu()">Voltar ao Menu de Fases</button>
+        <button id="btn-revisar" class="acao btn-revisar" style="display: none;" onclick="iniciarRevisao()">
+          🔁 Revisar questões com dificuldade
+        </button>
+        <button class="acao btn-verificar" onclick="gerarNovosExercicios()">
+          🎲 Gerar Novos Exercícios
+        </button>
+        <button class="acao btn-secundario" onclick="voltarMenu()">
+          Voltar ao Menu
+        </button>
       </div>
     </div>
   </div>
@@ -441,7 +447,12 @@
     const btnVerificarF1 = document.getElementById("btn-verificar-f1");
     const btnVerificarF2 = document.getElementById("btn-verificar-f2");
     const btnProxima = document.getElementById("btn-proxima");
+    const btnTrocar = document.getElementById("btn-trocar");
     const caixaFeedback = document.getElementById("caixa-feedback");
+
+    window.addEventListener("pywebviewready", () => {
+      atualizarResumoMenu();
+    });
 
     campoF1.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !campoF1.disabled) enviarResposta();
@@ -453,13 +464,20 @@
       document.getElementById("tela-final").style.display = id === "tela-final" ? "block" : "none";
     }
 
-    function voltarMenu() {
+    async function atualizarResumoMenu() {
+      const resumo = await window.pywebview.api.obter_resumo_menu();
+      document.getElementById("status-fase1").textContent = resumo["1"];
+      document.getElementById("status-fase2").textContent = resumo["2"];
+    }
+
+    async function voltarMenu() {
+      await atualizarResumoMenu();
       mostrarSecao("tela-menu");
     }
 
     async function abrirFase(numero) {
       faseAtiva = numero;
-      const dados = await window.pywebview.api.iniciar_fase(numero);
+      const dados = await window.pywebview.api.abrir_fase(numero);
       atualizarTela(dados);
     }
 
@@ -483,7 +501,6 @@
         html = `<span><span class="paren-f2">(</span><span class="base-f2">${b}</span><sup class="exp-f2">${vis[0]}</sup><span class="paren-f2">)</span><sup class="exp-f2">${vis[1]}</sup></span>`;
       }
 
-      // Lado direito da igualdade: base azul pronta + caixinha laranja para o expoente
       html += `<span class="op-f2">=</span>`;
       html += `<span><span class="base-f2">${b}</span><input type="text" id="campo-f2" class="input-expoente" placeholder="?" autocomplete="off" /></span>`;
 
@@ -499,11 +516,24 @@
     function atualizarTela(dados) {
       if (dados.finalizado) {
         mostrarSecao("tela-final");
-        document.getElementById("final-titulo").textContent = `🏆 Fase ${dados.fase} Concluída!`;
-        document.getElementById("final-texto").textContent =
-          dados.fase === 1
-            ? "Você dominou potências com inteiros, expoentes 0 e 1, frações e decimais!"
-            : "Você dominou os atalhos de multiplicação, divisão e potência de potência!";
+        document.getElementById("placar-numero").textContent =
+          `${dados.acertos_sem_socorro} / ${dados.total}`;
+
+        const btnRevisar = document.getElementById("btn-revisar");
+
+        if (dados.qtd_revisar === 0) {
+          document.getElementById("final-titulo").textContent =
+            dados.modo_revisao ? "🏆 Revisão Dominada!" : `🏆 Fase ${dados.fase} Dominada!`;
+          document.getElementById("final-texto").textContent =
+            "Mandou muito bem! Você resolveu todas as questões sem precisar da Dica Final.";
+          btnRevisar.style.display = "none";
+        } else {
+          document.getElementById("final-titulo").textContent = `📊 Fim da Fase ${dados.fase}`;
+          document.getElementById("final-texto").textContent =
+            `Você precisou da Dica Final em ${dados.qtd_revisar} questão(ões). Que tal repetir só essas agora para fixar de verdade?`;
+          btnRevisar.textContent = `🔁 Revisar ${dados.qtd_revisar} questão(ões) com dificuldade`;
+          btnRevisar.style.display = "block";
+        }
         return;
       }
 
@@ -511,6 +541,9 @@
       document.getElementById("contador").textContent = `Questão ${dados.numero} de ${dados.total}`;
       const percentual = ((dados.numero - 1) / dados.total) * 100;
       document.getElementById("barra").style.width = `${percentual}%`;
+
+      document.getElementById("badge-revisao").style.display = dados.modo_revisao ? "inline-block" : "none";
+      btnTrocar.style.display = dados.modo_revisao ? "none" : "inline-block";
 
       caixaFeedback.className = "feedback";
       caixaFeedback.textContent = "";
@@ -556,13 +589,23 @@
       }
     }
 
+    async function trocarQuestao() {
+      const dados = await window.pywebview.api.trocar_questao_atual();
+      atualizarTela(dados);
+    }
+
     async function irParaProxima() {
       const dados = await window.pywebview.api.proxima_questao();
       atualizarTela(dados);
     }
 
-    async function reiniciarTreino() {
-      const dados = await window.pywebview.api.reiniciar();
+    async function iniciarRevisao() {
+      const dados = await window.pywebview.api.iniciar_revisao();
+      atualizarTela(dados);
+    }
+
+    async function gerarNovosExercicios() {
+      const dados = await window.pywebview.api.reiniciar_novos_exercicios();
       atualizarTela(dados);
     }
   </script>
