@@ -19,6 +19,30 @@ def montar_socorro_final(explicacao, resposta_final):
 
 
 # ==========================================
+# FUNÇÕES DE FORMATAÇÃO NUMÉRICA
+# ==========================================
+
+def formatar_numero(valor, tipo):
+    if tipo == "fracao":
+        if valor.denominator == 1:
+            return str(valor.numerator)
+        return f"{valor.numerator}/{valor.denominator}"
+
+    if tipo == "decimal":
+        dec = Decimal(valor.numerator) / Decimal(valor.denominator)
+        texto = format(dec.normalize(), "f")
+        return texto.replace(".", ",")
+
+    return str(valor.numerator)
+
+
+def formatar_base(base_str, tipo):
+    if tipo in ("fracao", "decimal"):
+        return f"({base_str})"
+    return base_str
+
+
+# ==========================================
 # GERADORES ALEATÓRIOS CONTROLADOS
 # ==========================================
 
@@ -91,34 +115,46 @@ def gerar_questao_fase2(slot):
     return {"regra": "potencia_de_potencia", "base": base, "expoentes": [e1, e2], "visiveis": [e1, e2], "slot": slot}
 
 
+def gerar_questao_fase3(slot):
+    """Gera uma questão de Raiz Quadrada Exata seguindo a sequência do livro."""
+    if slot == 0:  # Quadrados perfeitos básicos
+        raiz = random.choice([2, 3, 4, 5, 6])
+        return {"radicando": str(raiz * raiz), "raiz": str(raiz), "tipo": "inteiro", "subtipo": "basico", "slot": slot}
+
+    if slot == 1:  # Quadrados perfeitos médios
+        raiz = random.choice([7, 8, 9, 10, 11, 12])
+        return {"radicando": str(raiz * raiz), "raiz": str(raiz), "tipo": "inteiro", "subtipo": "medio", "slot": slot}
+
+    if slot == 2:  # Casos especiais (0 e 1)
+        raiz = random.choice([0, 1])
+        return {"radicando": str(raiz), "raiz": str(raiz), "tipo": "inteiro", "subtipo": "especial", "slot": slot}
+
+    if slot == 3:  # Atalho das centenas (pares de zeros)
+        raiz = random.choice([20, 30, 40, 50, 60])
+        return {"radicando": str(raiz * raiz), "raiz": str(raiz), "tipo": "inteiro", "subtipo": "centena", "slot": slot}
+
+    if slot == 4:  # Raiz de frações exatas
+        num, den = random.choice([(1, 2), (1, 3), (2, 3), (3, 4), (2, 5), (3, 5), (4, 5), (1, 4)])
+        radicando = f"{num * num}/{den * den}"
+        raiz = f"{num}/{den}"
+        return {"radicando": radicando, "raiz": raiz, "tipo": "fracao", "subtipo": "fracao", "slot": slot}
+
+    # slot == 5: Raiz de decimais exatos
+    raiz_str = random.choice(["0,2", "0,3", "0,4", "0,5", "0,6", "0,7", "0,8", "0,9", "1,2"])
+    raiz_frac = Fraction(raiz_str.replace(",", "."))
+    rad_str = formatar_numero(raiz_frac ** 2, "decimal")
+    return {"radicando": rad_str, "raiz": raiz_str, "tipo": "decimal", "subtipo": "decimal", "slot": slot}
+
+
 def gerar_lista_fase(numero_fase):
-    gerador = gerar_questao_fase1 if numero_fase == 1 else gerar_questao_fase2
+    geradores = {1: gerar_questao_fase1, 2: gerar_questao_fase2, 3: gerar_questao_fase3}
+    gerador = geradores[numero_fase]
     return [gerador(slot) for slot in range(6)]
 
 
 # ==========================================
-# FUNÇÕES AUXILIARES E MOTOR DA FASE 1
+# MOTOR DA FASE 1 (POTÊNCIAS NA PRÁTICA)
 # ==========================================
-
-def formatar_numero(valor, tipo):
-    if tipo == "fracao":
-        if valor.denominator == 1:
-            return str(valor.numerator)
-        return f"{valor.numerator}/{valor.denominator}"
-
-    if tipo == "decimal":
-        dec = Decimal(valor.numerator) / Decimal(valor.denominator)
-        texto = format(dec.normalize(), "f")
-        return texto.replace(".", ",")
-
-    return str(valor.numerator)
-
-
-def formatar_base(base_str, tipo):
-    if tipo in ("fracao", "decimal"):
-        return f"({base_str})"
-    return base_str
-
 
 def gerar_passo_a_passo(base_frac, expoente, tipo):
     if tipo == "fracao":
@@ -341,6 +377,135 @@ def avaliar_fase2(item, resp_exp, numero_erro):
 
 
 # ==========================================
+# MOTOR DA FASE 3 (RAIZ QUADRADA EXATA)
+# ==========================================
+
+def avaliar_fase3(item, resposta, numero_erro):
+    rad_str = item["radicando"]
+    raiz_str = item["raiz"]
+    subtipo = item["subtipo"]
+
+    rad_frac = Fraction(rad_str.replace(",", "."))
+    correta_frac = Fraction(raiz_str.replace(",", "."))
+
+    # 0. Acerto
+    if resposta == correta_frac:
+        return True, f"🎉 Isso aí! √{rad_str} = {raiz_str}, pois {raiz_str} × {raiz_str} = {rad_str}."
+
+    # Nível 3: Socorro final garantido
+    if numero_erro >= 3:
+        if subtipo == "fracao":
+            num_rad, den_rad = rad_str.split("/")
+            num_r, den_r = raiz_str.split("/")
+            explicacao = (
+                f"• Raiz da parte de cima: √{num_rad} = {num_r} (pois {num_r} × {num_r} = {num_rad})\n"
+                f"• Raiz da parte de baixo: √{den_rad} = {den_r} (pois {den_r} × {den_r} = {den_rad})\n"
+                f"• Juntando os dois, o resultado é {raiz_str}."
+            )
+        elif subtipo == "decimal":
+            sem_virgula = int(rad_frac * 100)
+            raiz_int = int(correta_frac * 10)
+            explicacao = (
+                f"• Sem a vírgula: √{sem_virgula} = {raiz_int}.\n"
+                f"• Como {rad_str} tem 2 casas decimais, a raiz fica com metade (1 casa decimal): {raiz_str}.\n"
+                f"• Prova real: {raiz_str} × {raiz_str} = {rad_str}."
+            )
+        elif subtipo == "centena":
+            frente_rad = int(rad_str) // 100
+            frente_r = int(raiz_str) // 10
+            explicacao = (
+                f"• Tiramos a raiz da parte da frente: √{frente_rad} = {frente_r}.\n"
+                f"• Os dois zeros (00) viram apenas um zero (0): {raiz_str}.\n"
+                f"• Prova real: {raiz_str} × {raiz_str} = {rad_str}."
+            )
+        else:
+            explicacao = f"Como {raiz_str} × {raiz_str} = {rad_str}, a raiz quadrada exata de {rad_str} é {raiz_str}."
+        return False, montar_socorro_final(explicacao, raiz_str)
+
+    # Casos especiais: 0 e 1 (Níveis 1 e 2)
+    if subtipo == "especial":
+        if numero_erro == 1:
+            return False, (
+                f"💡 Dica (1/3): Sem pegadinha! Pense qual número multiplicado por ele mesmo dá {rad_str}."
+            )
+        return False, (
+            f"💡 Dica (2/3): Teste com o próprio {rad_str}: quanto é {rad_str} × {rad_str}?"
+        )
+
+    # Nível 1 (1º erro)
+    if numero_erro == 1:
+        # Erro clássico: dividiu o número por 2 em vez de tirar a raiz
+        if rad_frac > 4 and resposta * 2 == rad_frac:
+            resp_txt = formatar_numero(resposta, item["tipo"])
+            return False, (
+                f"💡 Dica (1/3): Opa! Você dividiu {rad_str} por 2 ({resp_txt}).\n"
+                f"Raiz quadrada NÃO é metade! Procure qual número multiplicado por ELE MESMO dá {rad_str}."
+            )
+
+        if subtipo == "fracao":
+            return False, (
+                f"💡 Dica (1/3): Na raiz de fração, faça separado!\n"
+                f"Tire a raiz quadrada do número de cima e a raiz do número de baixo."
+            )
+
+        if subtipo == "decimal":
+            return False, (
+                f"💡 Dica (1/3): Truque para decimais — esqueça a vírgula por um segundo e pense na raiz do número inteiro.\n"
+                f"Depois, devolva a vírgula deixando metade das casas decimais!"
+            )
+
+        if subtipo == "centena":
+            return False, (
+                f"💡 Dica (1/3): Atalho dos zeros! Tire primeiro a raiz do número antes dos zeros.\n"
+                f"Depois, lembre-se que cada par de zeros (00) vira apenas um zero (0) na resposta."
+            )
+
+        return False, (
+            f"💡 Dica (1/3): Pense ao contrário da potência: qual número vezes ele mesmo (? × ?) resulta em {rad_str}?"
+        )
+
+    # Nível 2 (2º erro — conta guiada)
+    if subtipo == "fracao":
+        num_rad, den_rad = rad_str.split("/")
+        return False, (
+            f"💡 Dica (2/3): Vamos por partes!\n"
+            f"• Parte de cima: qual número × ele mesmo dá {num_rad}?\n"
+            f"• Parte de baixo: qual número × ele mesmo dá {den_rad}?\n"
+            f"• Agora digite no formato cima/baixo!"
+        )
+
+    if subtipo == "decimal":
+        sem_virgula = int(rad_frac * 100)
+        raiz_int = int(correta_frac * 10)
+        return False, (
+            f"💡 Dica (2/3): Vamos usar o truque da vírgula juntos!\n"
+            f"• Sem a vírgula: √{sem_virgula} = {raiz_int}.\n"
+            f"• Como {rad_str} tem 2 casas depois da vírgula, a resposta tem 1 casa depois da vírgula.\n"
+            f"• Como fica o número {raiz_int} com 1 casa decimal?"
+        )
+
+    if subtipo == "centena":
+        frente_rad = int(rad_str) // 100
+        frente_r = int(raiz_str) // 10
+        return False, (
+            f"💡 Dica (2/3): Vamos usar o atalho dos zeros!\n"
+            f"• A raiz da frente é √{frente_rad} = {frente_r}.\n"
+            f"• Agora junte o {frente_r} com apenas UM zero no final. Qual número forma?"
+        )
+
+    # Inteiros básicos e médios: cerca o resultado com os vizinhos
+    correta_int = int(raiz_str)
+    abaixo = correta_int - 1
+    acima = correta_int + 1
+    return False, (
+        f"💡 Dica (2/3): Vamos cercar o resultado!\n"
+        f"• {abaixo} × {abaixo} = {abaixo * abaixo} (ainda é menor que {rad_str})\n"
+        f"• {acima} × {acima} = {acima * acima} (passou de {rad_str}!)\n"
+        f"Qual número está exatamente entre {abaixo} e {acima}?"
+    )
+
+
+# ==========================================
 # PONTE API (ESTADO SALVO POR FASE)
 # ==========================================
 
@@ -350,6 +515,7 @@ class Api:
         self.estados = {
             1: self._criar_estado_novo(1),
             2: self._criar_estado_novo(2),
+            3: self._criar_estado_novo(3),
         }
 
     def _criar_estado_novo(self, numero_fase):
@@ -366,9 +532,8 @@ class Api:
         }
 
     def obter_resumo_menu(self):
-        """Envia o status de cada fase para exibir nos cartões do Menu."""
         resumo = {}
-        for num in (1, 2):
+        for num in (1, 2, 3):
             est = self.estados[num]
             total = len(est["exercicios"])
             if not est["iniciada"]:
@@ -382,12 +547,10 @@ class Api:
         return resumo
 
     def abrir_fase(self, numero_fase):
-        """Abre a fase continuando exatamente de onde o aluno parou."""
         self.fase_atual = numero_fase
         est = self.estados[numero_fase]
         est["iniciada"] = True
 
-        # Se o aluno já tinha acertado a questão antes de ir ao menu, avança automaticamente
         if est["acertou_atual"]:
             est["indice"] += 1
             est["erros"] = 0
@@ -422,10 +585,13 @@ class Api:
         if self.fase_atual == 1:
             base_payload["base"] = formatar_base(item["base"], item["tipo"])
             base_payload["expoente"] = item["expoente"]
-        else:
+        elif self.fase_atual == 2:
             base_payload["regra"] = item["regra"]
             base_payload["base"] = item["base"]
             base_payload["visiveis"] = item["visiveis"]
+        else:
+            base_payload["radicando"] = item["radicando"]
+            base_payload["tipo"] = item["tipo"]
 
         return base_payload
 
@@ -433,18 +599,22 @@ class Api:
         est = self.estados[self.fase_atual]
         texto = entrada.strip()
 
-        # Trava contra Enter duplo / resposta repetida
         if texto and texto == est["ultima_resposta"]:
             return {
                 "status": "invalido",
                 "mensagem": "⚠️ Você acabou de tentar essa mesma resposta. Digite um valor diferente para não gastar dicas!",
             }
 
-        if self.fase_atual == 1:
+        if self.fase_atual in (1, 3):
             try:
                 if not texto:
                     raise ValueError
                 palpite = Fraction(texto.replace(",", "."))
+                if self.fase_atual == 3 and palpite < 0:
+                    return {
+                        "status": "invalido",
+                        "mensagem": "⚠️ Nesta fase trabalhamos apenas com raízes exatas não negativas (0 ou maiores).",
+                    }
             except (ValueError, ZeroDivisionError):
                 if ("," in texto or "." in texto) and "/" in texto:
                     return {
@@ -457,9 +627,12 @@ class Api:
                 }
 
             item = est["exercicios"][est["indice"]]
-            acertou, mensagem = avaliar_fase1(
-                item["base"], item["expoente"], item["tipo"], palpite, est["erros"] + 1
-            )
+            if self.fase_atual == 1:
+                acertou, mensagem = avaliar_fase1(
+                    item["base"], item["expoente"], item["tipo"], palpite, est["erros"] + 1
+                )
+            else:
+                acertou, mensagem = avaliar_fase3(item, palpite, est["erros"] + 1)
         else:
             try:
                 if not texto:
@@ -488,11 +661,11 @@ class Api:
             return {"status": "dica", "mensagem": mensagem}
 
     def trocar_questao_atual(self):
-        """Gera uma nova questão aleatória do mesmo tipo no lugar da atual."""
         est = self.estados[self.fase_atual]
         atual = est["exercicios"][est["indice"]]
         slot = atual["slot"]
-        gerador = gerar_questao_fase1 if self.fase_atual == 1 else gerar_questao_fase2
+        geradores = {1: gerar_questao_fase1, 2: gerar_questao_fase2, 3: gerar_questao_fase3}
+        gerador = geradores[self.fase_atual]
 
         nova = gerador(slot)
         for _ in range(5):
@@ -515,7 +688,6 @@ class Api:
         return self.obter_questao_atual()
 
     def iniciar_revisao(self):
-        """Cria uma rodada extra só com as questões que usaram a Dica Final."""
         est = self.estados[self.fase_atual]
         est["exercicios"] = list(est["para_revisar"])
         est["para_revisar"] = []
@@ -528,7 +700,6 @@ class Api:
         return self.obter_questao_atual()
 
     def reiniciar_novos_exercicios(self):
-        """Zera a fase atual e sorteia 6 questões inéditas."""
         self.estados[self.fase_atual] = self._criar_estado_novo(self.fase_atual)
         self.estados[self.fase_atual]["iniciada"] = True
         return self.obter_questao_atual()
@@ -540,11 +711,11 @@ if __name__ == "__main__":
     caminho_html = os.path.join(pasta_atual, "index.html")
 
     webview.create_window(
-        "Módulo 1: Potências — A Conquista da Matemática",
+        "Módulo 1: Potências e Raízes — A Conquista da Matemática",
         url=caminho_html,
         js_api=api,
         width=620,
-        height=720,
-        min_size=(520, 620),
+        height=760,
+        min_size=(520, 640),
     )
     webview.start()

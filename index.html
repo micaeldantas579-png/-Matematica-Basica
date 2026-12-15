@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Módulo 1: Potências</title>
+  <title>Módulo 1: Potências e Raízes</title>
   <style>
     * {
       box-sizing: border-box;
@@ -71,6 +71,13 @@
       box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
     }
 
+    .btn-fase.roxo:hover,
+    .btn-fase.roxo:focus {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+    }
+
     .fase-nome {
       font-size: 1.1rem;
       font-weight: 700;
@@ -94,10 +101,19 @@
       border-radius: 99px;
     }
 
+    .fase-status.roxo {
+      color: #6d28d9;
+      background: #ede9fe;
+    }
+
     .fase-seta {
       font-size: 1.4rem;
       font-weight: 700;
       color: #2563eb;
+    }
+
+    .fase-seta.roxo {
+      color: #7c3aed;
     }
 
     /* TOPO DOS EXERCÍCIOS */
@@ -128,13 +144,8 @@
       transition: background-color 0.2s, box-shadow 0.2s;
     }
 
-    .btn-topo:hover {
-      background: #e2e8f0;
-    }
-
-    .btn-topo:focus {
-      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25);
-    }
+    .btn-topo:hover { background: #e2e8f0; }
+    .btn-topo:focus { box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25); }
 
     .badge-revisao {
       display: none;
@@ -223,6 +234,27 @@
       box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
     }
 
+    /* VISOR ESPECÍFICO DA FASE 3 (RAIZ QUADRADA) */
+    .raiz-wrapper {
+      display: inline-flex;
+      align-items: stretch;
+      font-size: 3.1rem;
+      font-weight: 800;
+    }
+
+    .simbolo-raiz {
+      color: #7c3aed; /* Roxo = Radical */
+      line-height: 1;
+      margin-right: 1px;
+    }
+
+    .radicando {
+      color: #2563eb; /* Azul = Número dentro da raiz */
+      border-top: 4px solid #7c3aed;
+      padding: 2px 14px 0 8px;
+      line-height: 1.05;
+    }
+
     .legenda {
       display: flex;
       justify-content: center;
@@ -230,10 +262,12 @@
       font-size: 0.82rem;
       color: #64748b;
       margin-bottom: 22px;
+      text-align: center;
     }
 
     .tag-base { color: #2563eb; font-weight: 700; }
     .tag-exp { color: #ea580c; font-weight: 700; }
+    .tag-raiz { color: #7c3aed; font-weight: 700; }
 
     /* INPUTS E BOTÕES */
     .area-input {
@@ -263,7 +297,7 @@
       font-weight: 700;
       border: none;
       border-radius: 12px;
-      outline: none; /* Remove a borda preta padrão */
+      outline: none;
       cursor: pointer;
       transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
     }
@@ -275,6 +309,10 @@
     .btn-verificar:focus { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
     .btn-verificar-full { width: 100%; margin-bottom: 14px; }
 
+    .btn-verificar-roxo { background: #7c3aed; color: #ffffff; }
+    .btn-verificar-roxo:hover { background: #6d28d9; }
+    .btn-verificar-roxo:focus { box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.35); }
+
     .btn-proxima {
       width: 100%;
       margin-top: 14px;
@@ -285,7 +323,7 @@
     .btn-proxima:hover { background: #15803d; }
     .btn-proxima:focus {
       outline: none;
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35); /* Brilho verde discreto */
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35);
     }
 
     .btn-revisar { background: #ea580c; color: #ffffff; }
@@ -362,7 +400,7 @@
   <div class="card">
     <!-- 1. TELA DO MENU -->
     <div id="tela-menu">
-      <h1 class="menu-titulo">📐 Módulo 1: Potências</h1>
+      <h1 class="menu-titulo">📐 Módulo 1: Potências e Raízes</h1>
       <p class="menu-subtitulo">Escolha uma fase para praticar passo a passo:</p>
 
       <button class="btn-fase" onclick="abrirFase(1)">
@@ -381,6 +419,15 @@
           <span id="status-fase2" class="fase-status">Pronto para começar</span>
         </div>
         <span class="fase-seta">→</span>
+      </button>
+
+      <button class="btn-fase roxo" onclick="abrirFase(3)">
+        <div>
+          <div class="fase-nome">Fase 3: Raiz Quadrada Exata</div>
+          <div class="fase-desc">Quadrados perfeitos, centenas, frações e decimais</div>
+          <span id="status-fase3" class="fase-status roxo">Pronto para começar</span>
+        </div>
+        <span class="fase-seta roxo">→</span>
       </button>
     </div>
 
@@ -433,6 +480,23 @@
         </button>
       </div>
 
+      <!-- BLOCO VISUAL DA FASE 3 -->
+      <div id="bloco-fase3" style="display: none;">
+        <div class="visor">
+          <div class="raiz-wrapper">
+            <span class="simbolo-raiz">√</span><span id="f3-radicando" class="radicando"></span>
+          </div>
+        </div>
+        <div class="legenda">
+          <span><span class="tag-raiz">● Raiz quadrada:</span> qual número × ele mesmo dá <span id="f3-radicando-legenda" class="tag-base"></span>?</span>
+        </div>
+        <div class="area-input">
+          <input type="text" id="campo-f3" placeholder="Digite sua resposta..." autocomplete="off" />
+          <button id="btn-verificar-f3" class="acao btn-verificar-roxo" onclick="enviarResposta()">Verificar</button>
+        </div>
+        <p class="ajuda-formato">Digite apenas um formato: número inteiro, decimal com vírgula OU fração com barra.</p>
+      </div>
+
       <div id="caixa-feedback" class="feedback"></div>
 
       <button id="btn-proxima" class="acao btn-proxima" onclick="irParaProxima()">Próxima Questão →</button>
@@ -466,8 +530,10 @@
   <script>
     let faseAtiva = 1;
     const campoF1 = document.getElementById("campo-f1");
+    const campoF3 = document.getElementById("campo-f3");
     const btnVerificarF1 = document.getElementById("btn-verificar-f1");
     const btnVerificarF2 = document.getElementById("btn-verificar-f2");
+    const btnVerificarF3 = document.getElementById("btn-verificar-f3");
     const btnProxima = document.getElementById("btn-proxima");
     const btnTrocar = document.getElementById("btn-trocar");
     const caixaFeedback = document.getElementById("caixa-feedback");
@@ -480,6 +546,10 @@
       if (e.key === "Enter" && !campoF1.disabled) enviarResposta();
     });
 
+    campoF3.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !campoF3.disabled) enviarResposta();
+    });
+
     function mostrarSecao(id) {
       document.getElementById("tela-menu").style.display = id === "tela-menu" ? "block" : "none";
       document.getElementById("area-exercicio").style.display = id === "area-exercicio" ? "block" : "none";
@@ -490,6 +560,7 @@
       const resumo = await window.pywebview.api.obter_resumo_menu();
       document.getElementById("status-fase1").textContent = resumo["1"];
       document.getElementById("status-fase2").textContent = resumo["2"];
+      document.getElementById("status-fase3").textContent = resumo["3"];
     }
 
     async function voltarMenu() {
@@ -571,11 +642,13 @@
       caixaFeedback.textContent = "";
       btnProxima.style.display = "none";
 
+      document.getElementById("bloco-fase1").style.display = "none";
+      document.getElementById("bloco-fase2").style.display = "none";
+      document.getElementById("bloco-fase3").style.display = "none";
+
       if (dados.fase === 1) {
         document.getElementById("pergunta-titulo").textContent = "Qual é o resultado da potência abaixo?";
         document.getElementById("bloco-fase1").style.display = "block";
-        document.getElementById("bloco-fase2").style.display = "none";
-
         document.getElementById("f1-base").textContent = dados.base;
         document.getElementById("f1-expoente").textContent = dados.expoente;
 
@@ -583,18 +656,30 @@
         campoF1.disabled = false;
         btnVerificarF1.style.display = "inline-block";
         campoF1.focus();
-      } else {
+      } else if (dados.fase === 2) {
         document.getElementById("pergunta-titulo").textContent = "Reduza a uma única potência:";
-        document.getElementById("bloco-fase1").style.display = "none";
         document.getElementById("bloco-fase2").style.display = "block";
-
         btnVerificarF2.style.display = "block";
         montarExpressaoFase2(dados);
+      } else {
+        document.getElementById("pergunta-titulo").textContent = "Qual é a raiz quadrada exata abaixo?";
+        document.getElementById("bloco-fase3").style.display = "block";
+        document.getElementById("f3-radicando").textContent = dados.radicando;
+        document.getElementById("f3-radicando-legenda").textContent = dados.radicando;
+
+        campoF3.value = "";
+        campoF3.disabled = false;
+        btnVerificarF3.style.display = "inline-block";
+        campoF3.focus();
       }
     }
 
     async function enviarResposta() {
-      const campoAtual = faseAtiva === 1 ? campoF1 : document.getElementById("campo-f2");
+      let campoAtual;
+      if (faseAtiva === 1) campoAtual = campoF1;
+      else if (faseAtiva === 2) campoAtual = document.getElementById("campo-f2");
+      else campoAtual = campoF3;
+
       const resposta = await window.pywebview.api.verificar_resposta(campoAtual.value);
 
       caixaFeedback.className = `feedback ${resposta.status}`;
@@ -603,7 +688,8 @@
       if (resposta.status === "acerto") {
         campoAtual.disabled = true;
         if (faseAtiva === 1) btnVerificarF1.style.display = "none";
-        else btnVerificarF2.style.display = "none";
+        else if (faseAtiva === 2) btnVerificarF2.style.display = "none";
+        else btnVerificarF3.style.display = "none";
         btnProxima.style.display = "block";
         btnProxima.focus();
       } else {
