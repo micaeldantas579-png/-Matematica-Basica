@@ -42,8 +42,9 @@
 
     .menu-subtitulo {
       text-align: center;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: #64748b;
+      line-height: 1.45;
       margin-bottom: 24px;
     }
 
@@ -78,18 +79,8 @@
       box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
     }
 
-    .fase-nome {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 4px;
-    }
-
-    .fase-desc {
-      font-size: 0.88rem;
-      color: #64748b;
-      margin-bottom: 8px;
-    }
+    .fase-nome { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .fase-desc { font-size: 0.88rem; color: #64748b; margin-bottom: 8px; }
 
     .fase-status {
       display: inline-block;
@@ -101,19 +92,45 @@
       border-radius: 99px;
     }
 
-    .fase-status.roxo {
-      color: #6d28d9;
-      background: #ede9fe;
-    }
+    .fase-status.roxo { color: #6d28d9; background: #ede9fe; }
+    .fase-seta { font-size: 1.4rem; font-weight: 700; color: #2563eb; }
+    .fase-seta.roxo { color: #7c3aed; }
 
-    .fase-seta {
-      font-size: 1.4rem;
+    /* TELA DE SETUP RÁPIDO */
+    .setup-box { text-align: center; padding: 6px 4px; }
+
+    .setup-tag {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: #2563eb;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
     }
 
-    .fase-seta.roxo {
-      color: #7c3aed;
+    .setup-titulo { font-size: 1.35rem; font-weight: 800; margin-bottom: 10px; }
+    .setup-desc { font-size: 0.95rem; color: #475569; line-height: 1.5; margin-bottom: 18px; }
+
+    .setup-exemplo {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 18px 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .setup-exemplo small {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 6px;
     }
 
     /* TOPO DOS EXERCÍCIOS */
@@ -125,11 +142,7 @@
       margin-bottom: 14px;
     }
 
-    .grupo-esquerda {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .grupo-esquerda { display: flex; align-items: center; gap: 8px; }
 
     .btn-topo {
       background: #f1f5f9;
@@ -157,11 +170,7 @@
       border-radius: 99px;
     }
 
-    .contador {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #64748b;
-    }
+    .contador { font-size: 0.9rem; font-weight: 600; color: #64748b; }
 
     .barra-fundo {
       width: 100%;
@@ -234,26 +243,9 @@
       box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
     }
 
-    /* VISOR ESPECÍFICO DA FASE 3 (RAIZ QUADRADA) */
-    .raiz-wrapper {
-      display: inline-flex;
-      align-items: stretch;
-      font-size: 3.1rem;
-      font-weight: 800;
-    }
-
-    .simbolo-raiz {
-      color: #7c3aed; /* Roxo = Radical */
-      line-height: 1;
-      margin-right: 1px;
-    }
-
-    .radicando {
-      color: #2563eb; /* Azul = Número dentro da raiz */
-      border-top: 4px solid #7c3aed;
-      padding: 2px 14px 0 8px;
-      line-height: 1.05;
-    }
+    .raiz-wrapper { display: inline-flex; align-items: stretch; font-size: 3.1rem; font-weight: 800; }
+    .simbolo-raiz { color: #7c3aed; line-height: 1; margin-right: 1px; }
+    .radicando { color: #2563eb; border-top: 4px solid #7c3aed; padding: 2px 14px 0 8px; line-height: 1.05; }
 
     .legenda {
       display: flex;
@@ -261,7 +253,7 @@
       gap: 16px;
       font-size: 0.82rem;
       color: #64748b;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       text-align: center;
     }
 
@@ -270,11 +262,7 @@
     .tag-raiz { color: #7c3aed; font-weight: 700; }
 
     /* INPUTS E BOTÕES */
-    .area-input {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .area-input { display: flex; gap: 10px; margin-bottom: 10px; }
 
     input[type="text"] {
       flex: 1;
@@ -307,11 +295,30 @@
     .btn-verificar { background: #2563eb; color: #ffffff; }
     .btn-verificar:hover { background: #1d4ed8; }
     .btn-verificar:focus { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
-    .btn-verificar-full { width: 100%; margin-bottom: 14px; }
+    .btn-verificar-full { width: 100%; margin-bottom: 10px; }
 
     .btn-verificar-roxo { background: #7c3aed; color: #ffffff; }
     .btn-verificar-roxo:hover { background: #6d28d9; }
     .btn-verificar-roxo:focus { box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.35); }
+
+    /* BOTÃO QUERO UMA DICA */
+    .btn-dica {
+      width: 100%;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #fffbeb;
+      color: #b45309;
+      border: 2px solid #fde68a;
+      border-radius: 12px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-dica:hover { background: #fef3c7; border-color: #f59e0b; }
+    .btn-dica:focus { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
 
     .btn-proxima {
       width: 100%;
@@ -321,10 +328,7 @@
       display: none;
     }
     .btn-proxima:hover { background: #15803d; }
-    .btn-proxima:focus {
-      outline: none;
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35);
-    }
+    .btn-proxima:focus { outline: none; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35); }
 
     .btn-revisar { background: #ea580c; color: #ffffff; }
     .btn-revisar:hover { background: #c2410c; }
@@ -334,12 +338,7 @@
     .btn-secundario:hover { background: #cbd5e1; }
     .btn-secundario:focus { box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.4); }
 
-    .ajuda-formato {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-bottom: 16px;
-      text-align: center;
-    }
+    .ajuda-formato { font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px; text-align: center; }
 
     .feedback {
       display: none;
@@ -354,13 +353,8 @@
     .feedback.acerto { display: block; background: #f0fdf4; border-left: 5px solid #16a34a; color: #166534; }
     .feedback.invalido { display: block; background: #fef2f2; border-left: 5px solid #ef4444; color: #991b1b; }
 
-    /* TELA FINAL COM PLACAR HONESTO */
-    .tela-final {
-      display: none;
-      text-align: center;
-      padding: 12px 6px;
-    }
-
+    /* TELA FINAL */
+    .tela-final { display: none; text-align: center; padding: 12px 6px; }
     .tela-final h2 { font-size: 1.55rem; margin-bottom: 12px; }
 
     .placar-box {
@@ -371,29 +365,10 @@
       margin-bottom: 16px;
     }
 
-    .placar-numero {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #2563eb;
-    }
-
-    .placar-legenda {
-      font-size: 0.9rem;
-      color: #64748b;
-      margin-top: 4px;
-    }
-
-    .tela-final p {
-      color: #475569;
-      margin-bottom: 22px;
-      line-height: 1.5;
-    }
-
-    .botoes-finais {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .placar-numero { font-size: 2rem; font-weight: 800; color: #2563eb; }
+    .placar-legenda { font-size: 0.9rem; color: #64748b; margin-top: 4px; }
+    .tela-final p { color: #475569; margin-bottom: 22px; line-height: 1.5; }
+    .botoes-finais { display: flex; flex-direction: column; gap: 10px; }
   </style>
 </head>
 <body>
@@ -401,7 +376,9 @@
     <!-- 1. TELA DO MENU -->
     <div id="tela-menu">
       <h1 class="menu-titulo">📐 Módulo 1: Potências e Raízes</h1>
-      <p class="menu-subtitulo">Escolha uma fase para praticar passo a passo:</p>
+      <p class="menu-subtitulo">
+        Aprenda passo a passo no seu ritmo, com dicas progressivas que destravam a conta sem você ficar preso.
+      </p>
 
       <button class="btn-fase" onclick="abrirFase(1)">
         <div>
@@ -431,7 +408,21 @@
       </button>
     </div>
 
-    <!-- 2. TELA DE EXERCÍCIOS -->
+    <!-- 2. TELA DE SETUP RÁPIDO -->
+    <div id="tela-setup" class="setup-box" style="display: none;">
+      <span class="setup-tag">⚡ Guia Rápido (5 segundos)</span>
+      <h2 id="setup-titulo" class="setup-titulo"></h2>
+      <p id="setup-desc" class="setup-desc"></p>
+      <div id="setup-exemplo" class="setup-exemplo"></div>
+      <div class="botoes-finais">
+        <button id="btn-comecar-fase" class="acao btn-verificar" onclick="confirmarSetup()">
+          Entendi, vamos começar! →
+        </button>
+        <button class="acao btn-secundario" onclick="voltarMenu()">← Voltar ao Menu</button>
+      </div>
+    </div>
+
+    <!-- 3. TELA DE EXERCÍCIOS -->
     <div id="area-exercicio" style="display: none;">
       <div class="barra-navegacao">
         <div class="grupo-esquerda">
@@ -473,7 +464,7 @@
         </div>
         <div class="legenda">
           <span><span class="tag-base">● Base conservada</span></span>
-          <span><span class="tag-exp">● Digite o novo expoente</span></span>
+          <span><span class="tag-exp">● Digite apenas o novo expoente</span></span>
         </div>
         <button id="btn-verificar-f2" class="acao btn-verificar btn-verificar-full" onclick="enviarResposta()">
           Verificar Expoente
@@ -497,12 +488,15 @@
         <p class="ajuda-formato">Digite apenas um formato: número inteiro, decimal com vírgula OU fração com barra.</p>
       </div>
 
+      <!-- BOTÃO EXPLÍCITO DE DICA -->
+      <button id="btn-dica" class="btn-dica" onclick="pedirDica()">💡 Quero uma dica (1/3)</button>
+
       <div id="caixa-feedback" class="feedback"></div>
 
       <button id="btn-proxima" class="acao btn-proxima" onclick="irParaProxima()">Próxima Questão →</button>
     </div>
 
-    <!-- 3. TELA FINAL (PLACAR HONESTO) -->
+    <!-- 4. TELA FINAL (PLACAR HONESTO) -->
     <div id="tela-final" class="tela-final">
       <h2 id="final-titulo"></h2>
 
@@ -529,31 +523,75 @@
 
   <script>
     let faseAtiva = 1;
+    let questaoAtual = { numero: 1, total: 6 };
+
     const campoF1 = document.getElementById("campo-f1");
     const campoF3 = document.getElementById("campo-f3");
     const btnVerificarF1 = document.getElementById("btn-verificar-f1");
     const btnVerificarF2 = document.getElementById("btn-verificar-f2");
     const btnVerificarF3 = document.getElementById("btn-verificar-f3");
+    const btnDica = document.getElementById("btn-dica");
     const btnProxima = document.getElementById("btn-proxima");
     const btnTrocar = document.getElementById("btn-trocar");
     const caixaFeedback = document.getElementById("caixa-feedback");
+
+    const CONTEUDO_SETUP = {
+      1: {
+        titulo: "Como funciona a Fase 1",
+        desc: "A base (azul) é o número que se repete na multiplicação. O expoente (laranja) diz quantas vezes ela aparece.",
+        exemplo: `<span class="tag-base">2</span><sup class="tag-exp">3</sup> = 2 × 2 × 2 = <strong>8</strong><small>Dica: se travar, clique em "💡 Quero uma dica" a qualquer momento.</small>`,
+      },
+      2: {
+        titulo: "Atenção ao objetivo da Fase 2!",
+        desc: "Aqui você NÃO precisa calcular a conta gigante. Basta conservar a base azul (já preenchida) e digitar apenas o novo expoente laranja.",
+        exemplo: `<span class="tag-base">7</span><sup class="tag-exp">5</sup> × <span class="tag-base">7</span><sup class="tag-exp">4</sup> = <span class="tag-base">7</span><sup class="tag-exp">9</sup><small>Mesma base multiplicando? Só somar os expoentes (5 + 4 = 9)!</small>`,
+      },
+      3: {
+        titulo: "Como funciona a Fase 3",
+        desc: "A raiz quadrada é o caminho inverso da potência ao quadrado: descubra qual número multiplicado por ele mesmo dá o valor lá dentro.",
+        exemplo: `<span class="tag-raiz">√</span><span class="tag-base">25</span> = <strong>5</strong><small>Pois 5 × 5 = 25 (cuidado: raiz quadrada não é dividir por 2!).</small>`,
+      },
+    };
 
     window.addEventListener("pywebviewready", () => {
       atualizarResumoMenu();
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && btnProxima.style.display === "block") {
+        e.preventDefault();
+        irParaProxima();
+      }
+    });
+
     campoF1.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !campoF1.disabled) enviarResposta();
+      if (e.key === "Enter" && !campoF1.disabled) {
+        e.preventDefault();
+        enviarResposta();
+      }
     });
 
     campoF3.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !campoF3.disabled) enviarResposta();
+      if (e.key === "Enter" && !campoF3.disabled) {
+        e.preventDefault();
+        enviarResposta();
+      }
     });
 
     function mostrarSecao(id) {
       document.getElementById("tela-menu").style.display = id === "tela-menu" ? "block" : "none";
+      document.getElementById("tela-setup").style.display = id === "tela-setup" ? "block" : "none";
       document.getElementById("area-exercicio").style.display = id === "area-exercicio" ? "block" : "none";
       document.getElementById("tela-final").style.display = id === "tela-final" ? "block" : "none";
+    }
+
+    function atualizarBotaoDica(erros) {
+      if (erros >= 3) {
+        btnDica.style.display = "none";
+      } else {
+        btnDica.style.display = "block";
+        btnDica.textContent = `💡 Quero uma dica (${erros + 1}/3)`;
+      }
     }
 
     async function atualizarResumoMenu() {
@@ -571,6 +609,22 @@
     async function abrirFase(numero) {
       faseAtiva = numero;
       const dados = await window.pywebview.api.abrir_fase(numero);
+
+      if (dados.mostrar_setup) {
+        const info = CONTEUDO_SETUP[numero];
+        document.getElementById("setup-titulo").textContent = info.titulo;
+        document.getElementById("setup-desc").textContent = info.desc;
+        document.getElementById("setup-exemplo").innerHTML = info.exemplo;
+        mostrarSecao("tela-setup");
+        document.getElementById("btn-comecar-fase").focus();
+        return;
+      }
+
+      atualizarTela(dados);
+    }
+
+    async function confirmarSetup() {
+      const dados = await window.pywebview.api.confirmar_setup();
       atualizarTela(dados);
     }
 
@@ -601,7 +655,10 @@
 
       const campoF2 = document.getElementById("campo-f2");
       campoF2.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !campoF2.disabled) enviarResposta();
+        if (e.key === "Enter" && !campoF2.disabled) {
+          e.preventDefault();
+          enviarResposta();
+        }
       });
       campoF2.focus();
     }
@@ -630,7 +687,9 @@
         return;
       }
 
+      questaoAtual = { numero: dados.numero, total: dados.total };
       mostrarSecao("area-exercicio");
+
       document.getElementById("contador").textContent = `Questão ${dados.numero} de ${dados.total}`;
       const percentual = ((dados.numero - 1) / dados.total) * 100;
       document.getElementById("barra").style.width = `${percentual}%`;
@@ -641,6 +700,7 @@
       caixaFeedback.className = "feedback";
       caixaFeedback.textContent = "";
       btnProxima.style.display = "none";
+      atualizarBotaoDica(dados.erros || 0);
 
       document.getElementById("bloco-fase1").style.display = "none";
       document.getElementById("bloco-fase2").style.display = "none";
@@ -674,6 +734,23 @@
       }
     }
 
+    async function pedirDica() {
+      try {
+        if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.pedir_dica) {
+          throw new Error("Função pedir_dica não encontrada no app.py. Verifique se o app.py foi salvo e reiniciado.");
+        }
+        const resposta = await window.pywebview.api.pedir_dica();
+        caixaFeedback.className = `feedback ${resposta.status}`;
+        caixaFeedback.textContent = resposta.mensagem;
+        if (typeof resposta.erros === "number") {
+          atualizarBotaoDica(resposta.erros);
+        }
+      } catch (erro) {
+        caixaFeedback.className = "feedback invalido";
+        caixaFeedback.textContent = "⚠️ Erro ao pedir dica: " + erro.message;
+      }
+    }
+
     async function enviarResposta() {
       let campoAtual;
       if (faseAtiva === 1) campoAtual = campoF1;
@@ -690,9 +767,17 @@
         if (faseAtiva === 1) btnVerificarF1.style.display = "none";
         else if (faseAtiva === 2) btnVerificarF2.style.display = "none";
         else btnVerificarF3.style.display = "none";
+
+        btnDica.style.display = "none";
         btnProxima.style.display = "block";
         btnProxima.focus();
+
+        const percentualConcluido = (questaoAtual.numero / questaoAtual.total) * 100;
+        document.getElementById("barra").style.width = `${percentualConcluido}%`;
       } else {
+        if (typeof resposta.erros === "number") {
+          atualizarBotaoDica(resposta.erros);
+        }
         campoAtual.select();
       }
     }
