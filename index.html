@@ -31,7 +31,7 @@
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     }
 
-    /* MENU DE FASES */
+    /* MENU */
     .menu-titulo {
       text-align: center;
       font-size: 1.5rem;
@@ -226,8 +226,6 @@
       margin-bottom: 12px;
     }
 
-    .expressao-f0 { font-size: 2.8rem; font-weight: 800; color: #0f766e; letter-spacing: 0.02em; }
-
     .base { font-size: 3.2rem; font-weight: 800; color: #2563eb; }
     .expoente { font-size: 1.7rem; font-weight: 800; color: #ea580c; vertical-align: super; margin-left: 2px; }
 
@@ -269,7 +267,6 @@
       text-align: center;
     }
 
-    .tag-verde { color: #0f766e; font-weight: 700; }
     .tag-base { color: #2563eb; font-weight: 700; }
     .tag-exp { color: #ea580c; font-weight: 700; }
     .tag-raiz { color: #7c3aed; font-weight: 700; }
@@ -309,10 +306,6 @@
     .btn-verificar:hover { background: #1d4ed8; }
     .btn-verificar:focus { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
     .btn-verificar-full { width: 100%; margin-bottom: 10px; }
-
-    .btn-verificar-verde { background: #0d9488; color: #ffffff; }
-    .btn-verificar-verde:hover { background: #0f766e; }
-    .btn-verificar-verde:focus { box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.35); }
 
     .btn-verificar-roxo { background: #7c3aed; color: #ffffff; }
     .btn-verificar-roxo:hover { background: #6d28d9; }
@@ -392,25 +385,16 @@
     <div id="tela-menu">
       <h1 class="menu-titulo">📐 Matemática Básica</h1>
       <p class="menu-subtitulo">
-        Aprenda passo a passo no seu ritmo, com dicas progressivas que destravam a conta sem você ficar preso.
+        Aprenda passo a passo no seu ritmo, com a Lousa Didática e dicas progressivas que destravam a conta.
       </p>
 
-      <div class="secao-modulo verde">Módulo 0 — Base de Multiplicação</div>
+      <div class="secao-modulo verde">Módulo 0 — Passo a Passo na Lousa</div>
 
-      <button class="btn-fase verde" onclick="abrirFase('0a')">
+      <button class="btn-fase verde" onclick="abrirLousa()">
         <div>
-          <div class="fase-nome">Fase 0A: Multiplicação de Inteiros</div>
-          <div class="fase-desc">Soma repetida, tabuada guiada, atalho do 10 e cadeia</div>
-          <span id="status-fase0a" class="fase-status verde">Pronto para começar</span>
-        </div>
-        <span class="fase-seta verde">→</span>
-      </button>
-
-      <button class="btn-fase verde" onclick="abrirFase('0b')">
-        <div>
-          <div class="fase-nome">Fase 0B: Frações e Decimais</div>
-          <div class="fase-desc">Multiplicação reta de frações e truque da vírgula</div>
-          <span id="status-fase0b" class="fase-status verde">Pronto para começar</span>
+          <div class="fase-nome">🧮 Lousa Didática (+, −, ×, ÷, %)</div>
+          <div class="fase-desc">Conta armada no caderno: adição, subtração, multiplicação, divisão e porcentagem</div>
+          <span class="fase-status verde">Acesso livre • Método caderno</span>
         </div>
         <span class="fase-seta verde">→</span>
       </button>
@@ -477,21 +461,6 @@
       </div>
 
       <p id="pergunta-titulo" class="pergunta-titulo"></p>
-
-      <!-- BLOCO VISUAL DO MÓDULO 0 (FASES 0A e 0B) -->
-      <div id="bloco-fase0" style="display: none;">
-        <div class="visor">
-          <div id="f0-expressao" class="expressao-f0"></div>
-        </div>
-        <div class="legenda">
-          <span><span class="tag-verde">● Dica visual:</span> <span id="f0-legenda"></span></span>
-        </div>
-        <div class="area-input">
-          <input type="text" id="campo-f0" placeholder="Digite sua resposta..." autocomplete="off" />
-          <button id="btn-verificar-f0" class="acao btn-verificar-verde" onclick="enviarResposta()">Verificar</button>
-        </div>
-        <p id="f0-ajuda" class="ajuda-formato"></p>
-      </div>
 
       <!-- BLOCO VISUAL DA FASE 1 -->
       <div id="bloco-fase1" style="display: none;">
@@ -573,13 +542,11 @@
   </div>
 
   <script>
-    let faseAtiva = "0a";
+    let faseAtiva = "1";
     let questaoAtual = { numero: 1, total: 6 };
 
-    const campoF0 = document.getElementById("campo-f0");
     const campoF1 = document.getElementById("campo-f1");
     const campoF3 = document.getElementById("campo-f3");
-    const btnVerificarF0 = document.getElementById("btn-verificar-f0");
     const btnVerificarF1 = document.getElementById("btn-verificar-f1");
     const btnVerificarF2 = document.getElementById("btn-verificar-f2");
     const btnVerificarF3 = document.getElementById("btn-verificar-f3");
@@ -588,25 +555,7 @@
     const btnTrocar = document.getElementById("btn-trocar");
     const caixaFeedback = document.getElementById("caixa-feedback");
 
-    const NOMES_FASES = {
-      "0a": "Fase 0A",
-      "0b": "Fase 0B",
-      "1": "Fase 1",
-      "2": "Fase 2",
-      "3": "Fase 3",
-    };
-
     const CONTEUDO_SETUP = {
-      "0a": {
-        titulo: "Multiplicação = Pacotes Iguais",
-        desc: "Multiplicar é um atalho para somar o mesmo número várias vezes. Não precisa decorar tudo de cabeça — se travar, use o botão de dicas!",
-        exemplo: `<span class="tag-verde">4 × 3</span> = 3 + 3 + 3 + 3 = <strong>12</strong><small>4 pacotes com 3 unidades em cada pacote.</small>`,
-      },
-      "0b": {
-        titulo: "Frações e Decimais sem Medo",
-        desc: "Nas frações, multiplicamos reto (cima × cima, baixo × baixo). Nos decimais, multiplicamos sem a vírgula e devolvemos as casas decimais no final.",
-        exemplo: `<span class="tag-verde">1/2 × 1/3</span> = <strong>1/6</strong> &nbsp;|&nbsp; <span class="tag-verde">0,2 × 3</span> = <strong>0,6</strong><small>Dois truques simples que destravam toda a matemática básica!</small>`,
-      },
       "1": {
         titulo: "Como funciona a Fase 1",
         desc: "A base (azul) é o número que se repete na multiplicação. O expoente (laranja) diz quantas vezes ela aparece.",
@@ -624,9 +573,14 @@
       },
     };
 
-    window.addEventListener("pywebviewready", () => {
-      atualizarResumoMenu();
-    });
+    function iniciarMenu() {
+      if (window.pywebview && window.pywebview.api) {
+        atualizarResumoMenu();
+      }
+    }
+
+    window.addEventListener("pywebviewready", iniciarMenu);
+    window.addEventListener("DOMContentLoaded", iniciarMenu);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && btnProxima.style.display === "block") {
@@ -635,7 +589,7 @@
       }
     });
 
-    [campoF0, campoF1, campoF3].forEach((campo) => {
+    [campoF1, campoF3].forEach((campo) => {
       campo.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !campo.disabled) {
           e.preventDefault();
@@ -643,6 +597,10 @@
         }
       });
     });
+
+    function abrirLousa() {
+      window.location.href = "lousa.html";
+    }
 
     function mostrarSecao(id) {
       document.getElementById("tela-menu").style.display = id === "tela-menu" ? "block" : "none";
@@ -662,8 +620,6 @@
 
     async function atualizarResumoMenu() {
       const resumo = await window.pywebview.api.obter_resumo_menu();
-      document.getElementById("status-fase0a").textContent = resumo["0a"];
-      document.getElementById("status-fase0b").textContent = resumo["0b"];
       document.getElementById("status-fase1").textContent = resumo["1"];
       document.getElementById("status-fase2").textContent = resumo["2"];
       document.getElementById("status-fase3").textContent = resumo["3"];
@@ -736,17 +692,16 @@
         document.getElementById("placar-numero").textContent =
           `${dados.acertos_sem_socorro} / ${dados.total}`;
 
-        const nomeFase = NOMES_FASES[dados.fase] || `Fase ${dados.fase}`;
         const btnRevisar = document.getElementById("btn-revisar");
 
         if (dados.qtd_revisar === 0) {
           document.getElementById("final-titulo").textContent =
-            dados.modo_revisao ? "🏆 Revisão Dominada!" : `🏆 ${nomeFase} Dominada!`;
+            dados.modo_revisao ? "🏆 Revisão Dominada!" : `🏆 Fase ${dados.fase} Dominada!`;
           document.getElementById("final-texto").textContent =
             "Mandou muito bem! Você resolveu todas as questões sem precisar da Dica Final.";
           btnRevisar.style.display = "none";
         } else {
-          document.getElementById("final-titulo").textContent = `📊 Fim da ${nomeFase}`;
+          document.getElementById("final-titulo").textContent = `📊 Fim da Fase ${dados.fase}`;
           document.getElementById("final-texto").textContent =
             `Você precisou da Dica Final em ${dados.qtd_revisar} questão(ões). Que tal repetir só essas agora para fixar de verdade?`;
           btnRevisar.textContent = `🔁 Revisar ${dados.qtd_revisar} questão(ões) com dificuldade`;
@@ -770,25 +725,11 @@
       btnProxima.style.display = "none";
       atualizarBotaoDica(dados.erros || 0);
 
-      ["bloco-fase0", "bloco-fase1", "bloco-fase2", "bloco-fase3"].forEach((id) => {
+      ["bloco-fase1", "bloco-fase2", "bloco-fase3"].forEach((id) => {
         document.getElementById(id).style.display = "none";
       });
 
-      if (dados.fase === "0a" || dados.fase === "0b") {
-        document.getElementById("pergunta-titulo").textContent = "Qual é o resultado da multiplicação abaixo?";
-        document.getElementById("bloco-fase0").style.display = "block";
-        document.getElementById("f0-expressao").textContent = dados.expressao;
-        document.getElementById("f0-legenda").textContent = dados.legenda;
-        document.getElementById("f0-ajuda").textContent =
-          dados.fase === "0a"
-            ? "Digite apenas o número inteiro."
-            : "Digite apenas um formato: número com vírgula OU fração com barra.";
-
-        campoF0.value = "";
-        campoF0.disabled = false;
-        btnVerificarF0.style.display = "inline-block";
-        campoF0.focus();
-      } else if (dados.fase === "1") {
+      if (dados.fase === "1") {
         document.getElementById("pergunta-titulo").textContent = "Qual é o resultado da potência abaixo?";
         document.getElementById("bloco-fase1").style.display = "block";
         document.getElementById("f1-base").textContent = dados.base;
@@ -832,8 +773,7 @@
 
     async function enviarResposta() {
       let campoAtual;
-      if (faseAtiva === "0a" || faseAtiva === "0b") campoAtual = campoF0;
-      else if (faseAtiva === "1") campoAtual = campoF1;
+      if (faseAtiva === "1") campoAtual = campoF1;
       else if (faseAtiva === "2") campoAtual = document.getElementById("campo-f2");
       else campoAtual = campoF3;
 
@@ -844,8 +784,7 @@
 
       if (resposta.status === "acerto") {
         campoAtual.disabled = true;
-        if (faseAtiva === "0a" || faseAtiva === "0b") btnVerificarF0.style.display = "none";
-        else if (faseAtiva === "1") btnVerificarF1.style.display = "none";
+        if (faseAtiva === "1") btnVerificarF1.style.display = "none";
         else if (faseAtiva === "2") btnVerificarF2.style.display = "none";
         else btnVerificarF3.style.display = "none";
 

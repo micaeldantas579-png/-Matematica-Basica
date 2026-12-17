@@ -4,7 +4,6 @@ import random
 import webview
 from fractions import Fraction
 from decimal import Decimal
-import modulo0
 
 
 # ==========================================
@@ -136,14 +135,12 @@ def gerar_questao_fase3(slot):
 
 
 GERADORES = {
-    "0a": modulo0.gerar_questao_0a,
-    "0b": modulo0.gerar_questao_0b,
     "1": gerar_questao_fase1,
     "2": gerar_questao_fase2,
     "3": gerar_questao_fase3,
 }
 
-FASES_IDS = ("0a", "0b", "1", "2", "3")
+FASES_IDS = ("1", "2", "3")
 
 
 def gerar_lista_fase(fase_id):
@@ -430,7 +427,7 @@ def avaliar_fase3(item, resposta, numero_erro):
 
 class Api:
     def __init__(self):
-        self.fase_atual = "0a"
+        self.fase_atual = "1"
         pasta_atual = os.path.dirname(os.path.abspath(__file__))
         self.caminho_progresso = os.path.join(pasta_atual, "progresso.json")
         self.estados = self._carregar_progresso()
@@ -537,15 +534,7 @@ class Api:
             "erros": est["erros"],
         }
 
-        if fid == "0a":
-            expr, legenda = modulo0.formatar_payload_0a(item)
-            payload["expressao"] = expr
-            payload["legenda"] = legenda
-        elif fid == "0b":
-            expr, legenda = modulo0.formatar_payload_0b(item)
-            payload["expressao"] = expr
-            payload["legenda"] = legenda
-        elif fid == "1":
+        if fid == "1":
             payload["base"] = formatar_base(item["base"], item["tipo"])
             payload["expoente"] = item["expoente"]
         elif fid == "2":
@@ -560,10 +549,6 @@ class Api:
 
     def _avaliar(self, item, palpite, numero_erro):
         fid = self.fase_atual
-        if fid == "0a":
-            return modulo0.avaliar_fase0a(item, palpite, numero_erro)
-        if fid == "0b":
-            return modulo0.avaliar_fase0b(item, palpite, numero_erro)
         if fid == "1":
             return avaliar_fase1(item["base"], item["expoente"], item["tipo"], palpite, numero_erro)
         if fid == "2":
@@ -646,10 +631,7 @@ class Api:
         atual = est["exercicios"][est["indice"]]
         slot = atual["slot"]
 
-        if fid == "0a" and slot == 2:
-            novo_b = 1 if atual["fatores"][1] == 0 else 0
-            nova = {"fatores": [random.randint(2, 20), novo_b], "subtipo": "especial", "slot": 2}
-        elif fid == "3" and slot == 2:
+        if fid == "3" and slot == 2:
             novo_val = "1" if atual["radicando"] == "0" else "0"
             nova = {"radicando": novo_val, "raiz": novo_val, "tipo": "inteiro", "subtipo": "especial", "slot": 2}
         else:
@@ -703,11 +685,11 @@ if __name__ == "__main__":
     caminho_html = os.path.join(pasta_atual, "index.html")
 
     webview.create_window(
-        "Matemática Básica — Multiplicação, Potências e Raízes",
+        "Matemática Básica — Lousa Didática, Potências e Raízes",
         url=caminho_html,
         js_api=api,
-        width=620,
+        width=1080,
         height=820,
-        min_size=(520, 660),
+        min_size=(540, 660),
     )
     webview.start()

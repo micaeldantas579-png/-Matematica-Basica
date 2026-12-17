@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lousa Didática — Método Caderno Passo a Passo</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 58px 16px 16px;
+        }
+
+        /* BOTÃO FIXO PARA VOLTAR AO MENU */
+        .top-back-bar {
+            position: fixed;
+            top: 14px;
+            left: 16px;
+            z-index: 100;
+        }
+        .btn-voltar-menu {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-voltar-menu:hover {
+            background: #334155;
+            border-color: #38bdf8;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 20px;
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 1050px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+        }
+
+        /* LADO ESQUERDO: CALCULADORA */
+        .calc-panel { display: flex; flex-direction: column; gap: 12px; }
+        .display {
+            background: #0f172a;
+            color: #38bdf8;
+            font-family: 'Consolas', monospace;
+            font-size: 1.9rem;
+            text-align: right;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            min-height: 68px;
+            width: 100%;
+            outline: none;
+        }
+        .display:focus { border-color: #38bdf8; }
+
+        .examples-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+        .examples-label { font-size: 0.75rem; color: #94a3b8; width: 100%; margin-bottom: 2px; }
+        .chip {
+            background: #0f172a;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .chip:hover { border-color: #38bdf8; color: #38bdf8; }
+
+        .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .keypad button {
+            background: #334155;
+            color: #f8fafc;
+            border: none;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .keypad button:active { transform: scale(0.96); }
+        .keypad button:hover { background: #475569; }
+        .btn-op { background: #1d4ed8 !important; }
+        .btn-op:hover { background: #2563eb !important; }
+        .btn-clear { background: #b91c1c !important; }
+        .btn-clear:hover { background: #dc2626 !important; }
+        .btn-equal { background: #16a34a !important; grid-row: span 2; font-size: 1.6rem !important; }
+        .btn-equal:hover { background: #22c55e !important; }
+        .engine-badge { font-size: 0.72rem; color: #64748b; text-align: right; }
+
+        /* LADO DIREITO: CADERNO */
+        .notebook-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            min-width: 0;
+        }
+        .tabs { display: flex; gap: 8px; }
+        .tab {
+            flex: 1;
+            padding: 10px 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab.active { background: #0284c7; color: #fff; }
+        .tab:hover:not(.active) { border-color: #475569; color: #e2e8f0; }
+
+        /* LOUSA VISUAL */
+        .board-wrapper {
+            background: #131c31;
+            border: 1px solid #293548;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .board-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .chalkboard {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.65rem;
+            line-height: 1.4;
+            letter-spacing: 0.14em;
+            text-align: right;
+            padding: 6px 12px;
+        }
+        .row-carry { font-size: 0.98rem; min-height: 1.25em; color: #fb923c; }
+        .row-old-carry { font-size: 0.88rem; min-height: 1.1em; color: #64748b; text-decoration: line-through; }
+        .board-line { border-top: 2px solid #64748b; margin: 4px 0; }
+
+        /* LOUSA DE DIVISÃO NA CHAVE */
+        .div-grid {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 0 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.45rem;
+            align-items: start;
+        }
+        .div-left { text-align: left; white-space: pre; line-height: 1.35; }
+        .div-right { display: flex; flex-direction: column; }
+        .div-divisor {
+            border-left: 2px solid #94a3b8;
+            border-bottom: 2px solid #94a3b8;
+            padding: 0 12px 2px 8px;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+        .div-quotient { padding: 4px 8px; color: #4ade80; font-weight: bold; }
+
+        /* LOUSA DE FRAÇÃO (PORCENTAGEM) */
+        .frac-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 1.45rem;
+            flex-wrap: wrap;
+        }
+        .frac { display: inline-flex; flex-direction: column; align-items: center; }
+        .frac-top { border-bottom: 2px solid #94a3b8; padding: 0 8px 2px; }
+        .frac-bot { padding: 2px 8px 0; }
+
+        /* CORES DIDÁTICAS */
+        .d-active { color: #fde047; font-weight: bold; }
+        .d-carry { color: #fb923c; font-weight: bold; }
+        .d-old { color: #64748b; text-decoration: line-through; }
+        .d-zero { color: #c084fc; font-weight: bold; }
+        .d-new { color: #4ade80; font-weight: bold; }
+        .op-sign { color: #38bdf8; margin-right: 6px; }
+        .mini-one { font-size: 0.72em; vertical-align: super; color: #fb923c; font-weight: bold; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.73rem;
+            color: #94a3b8;
+            justify-content: center;
+            border-top: 1px dashed #293548;
+            padding-top: 8px;
+            width: 100%;
+        }
+        .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+        /* CARDS E CONTROLES */
+        .steps-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            max-height: 290px;
+            padding-right: 4px;
+        }
+        .step-card {
+            background: #1e293b;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-left: 4px solid #38bdf8;
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+        .step-card.current { border-left-color: #fde047; background: #263147; }
+        .step-card.highlight { border-left-color: #fb923c; background: #2a221c; }
+        .step-card.zero-step { border-left-color: #c084fc; background: #231936; }
+        .step-card.error { border-left-color: #ef4444; background: #3b1219; }
+        .step-card.final { border-left-color: #22c55e; background: #052e16; font-size: 1.03rem; }
+
+        .step-num {
+            display: inline-block;
+            background: #0f172a;
+            color: #38bdf8;
+            font-size: 0.74rem;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-right: 6px;
+        }
+        .controls { display: flex; gap: 8px; margin-top: 4px; }
+        .action-btn {
+            flex: 1;
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .action-btn:hover { background: #0369a1; }
+        .action-btn.secondary { background: #334155; flex: 0.5; }
+        .action-btn.secondary:hover { background: #475569; }
+        .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .verify-input {
+            width: 100%; padding: 11px; margin-top: 10px; border-radius: 8px;
+            border: 1px solid #475569; background: #0f172a; color: #fff;
+            font-size: 1.15rem; font-family: monospace;
+        }
+        .progress-bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.25s ease; }
+
+        @media (max-width: 780px) {
+            body { padding: 58px 10px 10px; align-items: flex-start; }
+            .app-container { grid-template-columns: 1fr; padding: 14px; }
+            .steps-area { max-height: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-back-bar">
+    <button class="btn-voltar-menu" onclick="window.location.href='index.html'">← Voltar ao Menu</button>
+</div>
+
+<div class="app-container">
+    <!-- LADO ESQUERDO: TECLADO -->
+    <div class="calc-panel">
+        <input id="display" class="display" aria-label="Expressão matemática" autocomplete="off" placeholder="0" maxlength="150">
+
+        <div class="examples-bar">
+            <span class="examples-label">Exemplos das aulas do Marcos Aba:</span>
+            <button class="chip" onclick="usarExemplo('8,021+5,7')">8,021 + 5,7</button>
+            <button class="chip" onclick="usarExemplo('100-88')">100 - 88</button>
+            <button class="chip" onclick="usarExemplo('27×23')">27 × 23</button>
+            <button class="chip" onclick="usarExemplo('1,75×8')">1,75 × 8</button>
+            <button class="chip" onclick="usarExemplo('486÷5')">486 ÷ 5</button>
+            <button class="chip" onclick="usarExemplo('17,5%80')">17,5% de 80</button>
+        </div>
+
+        <div class="keypad">
+            <button class="btn-clear" onclick="limpar()">C</button>
+            <button class="btn-op" onclick="digitar('%')">%</button>
+            <button class="btn-op" onclick="digitar('÷')">÷</button>
+            <button class="btn-op" onclick="digitar('×')">×</button>
+
+            <button onclick="digitar('7')">7</button>
+            <button onclick="digitar('8')">8</button>
+            <button onclick="digitar('9')">9</button>
+            <button class="btn-op" onclick="digitar('-')">-</button>
+
+            <button onclick="digitar('4')">4</button>
+            <button onclick="digitar('5')">5</button>
+            <button onclick="digitar('6')">6</button>
+            <button class="btn-op" onclick="digitar('+')">+</button>
+
+            <button onclick="digitar('1')">1</button>
+            <button onclick="digitar('2')">2</button>
+            <button onclick="digitar('3')">3</button>
+            <button class="btn-equal" onclick="calcular()">=</button>
+
+            <button onclick="digitar('0')">0</button>
+            <button onclick="apagar()" aria-label="Apagar">⌫</button>
+            <button onclick="digitar(',')">,</button>
+        </div>
+        <div id="engineStatus" class="engine-badge">Modo: Caderno Visual (Todas as Operações)</div>
+    </div>
+
+    <!-- LADO DIREITO: CADERNO -->
+    <div class="notebook-panel">
+        <div class="tabs">
+            <button class="tab active" onclick="trocarModo('guiado', this)">Passo a Passo</button>
+            <button class="tab" onclick="trocarModo('completo', this)">Ver Tudo</button>
+            <button class="tab" onclick="trocarModo('praticar', this)">Praticar</button>
+        </div>
+
+        <div id="notebookContent">
+            <div class="step-card">
+                <b>Escolha qualquer exemplo do Marcos Aba ao lado</b> ou digite sua própria conta e aperte <b>=</b>.<br><br>
+                Cada operação (+, −, ×, ÷ e %) desenha a conta armada na lousa e explica um passo por vez, sem termos difíceis.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let expressao = "";
+    let modoAtual = "guiado";
+    let passosAtuais = [];
+    let indiceAtual = 0;
+    let resultadoCorreto = null;
+    let extraAtual = "";
+    let concluido = false;
+
+    const display = document.getElementById("display");
+    const numeroRegex = '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)';
+    const padrao = new RegExp('^(' + numeroRegex + ')\\s*([+*/%\\-])\\s*(' + numeroRegex + ')$');
+
+    const normalizar = s => s.trim().replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    const bonito = s => String(s).replace(/\*/g, '×').replace(/\//g, '÷').replace(/\./g, ',');
+    const formatar = n => Number(n.toPrecision(12)).toString().replace('.', ',');
+
+    const LEGENDA = `<div class="legend">
+        <span><i class="dot" style="background:#fde047"></i>Em uso agora</span>
+        <span><i class="dot" style="background:#fb923c"></i>Subiu / Compensou</span>
+        <span><i class="dot" style="background:#c084fc"></i>Zero auxiliar / Vírgula</span>
+        <span><i class="dot" style="background:#4ade80"></i>Resultado</span>
+    </div>`;
+
+    window.addEventListener("pywebviewready", () => {
+        document.getElementById("engineStatus").innerText = "Lousa Didática • Modo Caderno";
+    });
+
+    display.addEventListener('input', () => { expressao = display.value; concluido = false; });
+
+    document.addEventListener('keydown', e => {
+        if (e.target.id === 'respUsuario') {
+            if (e.key === 'Enter') { e.preventDefault(); checarResposta(); }
+            return;
+        }
+        if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcular(); }
+        else if (e.key === 'Escape') { e.preventDefault(); limpar(); }
+        else if (e.target !== display && /^[0-9.,+*/%\-]$/.test(e.key)) {
+            e.preventDefault();
+            digitar(e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key === '.' ? ',' : e.key);
+        } else if (e.target !== display && e.key === 'Backspace') {
+            e.preventDefault(); apagar();
+        }
+    });
+
+    function usarExemplo(ex) {
+        expressao = ex; display.value = ex; concluido = false; calcular();
+    }
+    function digitar(valor) {
+        if (concluido) {
+            expressao = /^[+×÷%\-]$/.test(valor) ? formatar(resultadoCorreto) + valor : valor;
+        } else if (expressao.length < 150) expressao += valor;
+        concluido = false; display.value = expressao;
+    }
+    function apagar() { concluido = false; expressao = expressao.slice(0, -1); display.value = expressao; }
+    function limpar() {
+        expressao = ""; display.value = ""; concluido = false; passosAtuais = [];
+        document.getElementById("notebookContent").innerHTML =
+            `<div class="step-card">Caderno limpo! Escolha uma conta ao lado e aperte <b>=</b>.</div>`;
+    }
+    function trocarModo(modo, botao) {
+        modoAtual = modo;
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        botao.classList.add("active");
+        if (passosAtuais.length > 0) renderizar();
+    }
+
+    function alinharDecimais(strA, strB) {
+        const [intA, decA = ""] = strA.split(".");
+        const [intB, decB = ""] = strB.split(".");
+        const maxInt = Math.max(intA.length, intB.length);
+        const maxDec = Math.max(decA.length, decB.length);
+        const pIntA = intA.padStart(maxInt, " ");
+        const pIntB = intB.padStart(maxInt, " ");
+        const padZeroA = maxDec - decA.length;
+        const padZeroB = maxDec - decB.length;
+        const fullA = maxDec > 0 ? pIntA + "," + decA + "0".repeat(padZeroA) : pIntA;
+        const fullB = maxDec > 0 ? pIntB + "," + decB + "0".repeat(padZeroB) : pIntB;
+        return { fullA, fullB, maxDec, padZeroA, padZeroB };
+    }
+
+    /* ==================== 1. ADIÇÃO ==================== */
+    function gerarPassosAdicao(a, b) {
+        const res = a + b;
+        if (a < 0 || b < 0) {
+            return { sucesso: true, resultado: res, extra: "", passos: [
+                { texto: `Como há número negativo, pensamos em dinheiro (positivo = tenho, negativo = devo): <b>${formatar(a)} + (${formatar(b)}) = ${formatar(res)}</b>.` }
+            ]};
+        }
+        const { fullA, fullB, maxDec, padZeroA, padZeroB } = alinharDecimais(String(Math.abs(a)), String(Math.abs(b)));
+        const passos = [];
+        const len = fullA.length;
+
+        const renderSoma = (activeIdx, carries, resChars) => {
+            const renderRow = (str, padZeros) => str.split("").map((ch, i) => {
+                if (ch === " ") return "&nbsp;";
+                if (i === activeIdx) return `<span class="d-active">${ch}</span>`;
+                if (padZeros > 0 && i >= len - padZeros) return `<span class="d-zero">${ch}</span>`;
+                return ch;
+            }).join("");
+
+            let carryRow = "";
+            for (let i = 0; i < len; i++) carryRow += carries[i] ? `<span class="d-carry">${carries[i]}</span>` : "&nbsp;";
+            const resStr = resChars.map(c => c === " " ? "&nbsp;" : `<span class="d-new">${c}</span>`).join("");
+
+            return `<div class="board-wrapper">
+                <div class="board-header"><span>Adição — Vírgula embaixo de vírgula</span></div>
+                <div class="chalkboard">
+                    <div class="row-carry">${carryRow}</div>
+                    <div>${renderRow(fullA, padZeroA)}</div>
+                    <div><span class="op-sign">+</span>${renderRow(fullB, padZeroB)}</div>
+                    <div class="board-line"></div>
+                    <div>${resStr}</div>
+                </div>${LEGENDA}</div>`;
+        };
+
+        const resChars = Array(len).fill(" ");
+        if (maxDec > 0) {
+            resChars[fullA.indexOf(",")] = ",";
+            passos.push({
+                tipo: "zero-step",
+                texto: `Primeiro alinhamos <b>vírgula embaixo de vírgula</b> e completamos as casas vazias da direita com <b>zeros</b> (em roxo). Já podemos copiar a vírgula lá na resposta!`,
+                board: renderSoma(-1, {}, resChars)
+            });
+        } else {
+            passos.push({
+                texto: `Armamos número embaixo de número, alinhados pela direita. Vamos somar coluna por coluna, sempre da <b>direita para a esquerda</b>.`,
+                board: renderSoma(-1, {}, resChars)
+            });
+        }
+
+        let carry = 0;
+        const carries = {};
+        for (let i = len - 1; i >= 0; i--) {
+            if (fullA[i] === ",") continue;
+            const dA = fullA[i] === " " ? 0 : Number(fullA[i]);
+            const dB = fullB[i] === " " ? 0 : Number(fullB[i]);
+            const soma = dA + dB + carry;
+            const ehUltima = (i === 0);
+            const write = ehUltima ? String(soma) : String(soma % 10);
+            const nextCarry = ehUltima ? 0 : Math.floor(soma / 10);
+
+            resChars[i] = write;
+            if (nextCarry > 0) {
+                const target = fullA[i - 1] === "," ? i - 2 : i - 1;
+                if (target >= 0) carries[target] = nextCarry;
+            }
+
+            let txt = `Somamos <b>${dA} + ${dB}</b>`;
+            if (carry > 0) txt += ` + <b>${carry}</b> (que subiu)`;
+            txt += ` = <b>${soma}</b>. `;
+            txt += nextCarry > 0
+                ? `Deixamos o <b>${write}</b> e sobe <b>${nextCarry}</b> para a próxima coluna.`
+                : `Escrevemos <b>${write}</b> embaixo.`;
+
+            passos.push({ tipo: nextCarry > 0 ? "highlight" : "", texto: txt, board: renderSoma(i, { ...carries }, [...resChars]) });
+            carry = nextCarry;
+        }
+        return { sucesso: true, resultado: res, extra: "", passos };
+    }
+
+    /* ==================== 2. SUBTRAÇÃO ==================== */
+    function gerarPassosSubtracao(a, b) {
+        const res = a - b;
+        if (a < 0 || b < 0) {
+            return { sucesso: true, resultado: res, extra: "", passos: [
+                { texto: `Usando a regra do dinheiro (positivo = tenho, negativo = devo): <b>${formatar(a)} - (${formatar(b)}) = ${formatar(res)}</b>.` }
+            ]};
+        }
+
+        const ehNegativo = a < b;
+        const maior = ehNegativo ? b : a;
+        const menor = ehNegativo ? a : b;
+
+        const { fullA, fullB, maxDec, padZeroA, padZeroB } = alinharDecimais(String(maior), String(menor));
+        const len = fullA.length;
+        const passos = [];
+        const resChars = Array(len).fill(" ");
+        if (maxDec > 0) resChars[fullA.indexOf(",")] = ",";
+
+        const renderSub = (activeIdx, topOnes, botMod, resArr) => {
+            const rowA = fullA.split("").map((ch, i) => {
+                if (ch === " ") return "&nbsp;";
+                const one = topOnes[i] ? `<span class="mini-one">1</span>` : "";
+                if (i === activeIdx) return `${one}<span class="d-active">${ch}</span>`;
+                if (padZeroA > 0 && i >= len - padZeroA) return `${one}<span class="d-zero">${ch}</span>`;
+                return `${one}${ch}`;
+            }).join("");
+
+            const rowB = fullB.split("").map((ch, i) => {
+                if (botMod[i] !== undefined) return `<span class="d-carry">${botMod[i]}</span>`;
+                if (ch === " ") return "&nbsp;";
+                if (i === activeIdx) return `<span class="d-active">${ch}</span>`;
+                if (padZeroB > 0 && i >= len - padZeroB) return `<span class="d-zero">${ch}</span>`;
+                return ch;
+            }).join("");
+
+            const resStr = resArr.map(c => c === " " ? "&nbsp;" : `<span class="d-new">${c}</span>`).join("");
+
+            return `<div class="board-wrapper">
+                <div class="board-header"><span>Subtração — Método do "Põe 1 e Compensa"</span></div>
+                <div class="chalkboard">
+                    <div>${rowA}</div>
+                    <div><span class="op-sign">−</span>${rowB}</div>
+                    <div class="board-line"></div>
+                    <div>${resStr}</div>
+                </div>${LEGENDA}</div>`;
+        };
+
+        if (ehNegativo) {
+            passos.push({
+                tipo: "zero-step",
+                texto: `Como <b>${formatar(a)}</b> é menor que <b>${formatar(b)}</b>, vamos armar o maior em cima (<b>${formatar(maior)} − ${formatar(menor)}</b>) e guardar o sinal de menos (<b>−</b>) para o final.`,
+                board: renderSub(-1, {}, {}, resChars)
+            });
+        } else {
+            passos.push({
+                texto: `Armamos a conta de menos alinhada pela direita${maxDec > 0 ? " (vírgula embaixo de vírgula)" : ""}. Vamos começar pela <b>última coluna da direita</b>.`,
+                board: renderSub(-1, {}, {}, resChars)
+            });
+        }
+
+        let comp = 0;
+        const topOnes = {};
+        const botMod = {};
+
+        for (let i = len - 1; i >= 0; i--) {
+            if (fullA[i] === ",") continue;
+            const dA = fullA[i] === " " ? 0 : Number(fullA[i]);
+            const dBOrig = fullB[i] === " " ? 0 : Number(fullB[i]);
+            let dB = dBOrig + comp;
+            let txt = "";
+
+            if (comp > 0) {
+                botMod[i] = dB;
+                txt += `Como colocamos <b>1</b> na coluna anterior, somamos <b>+1</b> aqui embaixo: <b>${dBOrig} + 1 = ${dB}</b>. `;
+            }
+
+            let topVal = dA;
+            let nextComp = 0;
+            if (dA < dB) {
+                topVal = dA + 10;
+                topOnes[i] = true;
+                nextComp = 1;
+                const sobra = topVal - dB;
+                resChars[i] = String(sobra);
+                txt += `Não dá para tirar <b>${dB}</b> de <b>${dA}</b>! Colocamos um <b>1</b> ao lado do ${dA} (vira <b>${topVal}</b>). Pense em dinheiro: você tem <b>R$ ${topVal}</b> e deve <b>R$ ${dB}</b> → sobram <b>${sobra}</b>!`;
+            } else {
+                const sobra = dA - dB;
+                resChars[i] = String(sobra);
+                txt += `Você tem <b>R$ ${dA}</b> e deve <b>R$ ${dB}</b> → sobram <b>${sobra}</b>.`;
+            }
+
+            passos.push({
+                tipo: (nextComp > 0 || comp > 0) ? "highlight" : "",
+                texto: txt,
+                board: renderSub(i, { ...topOnes }, { ...botMod }, [...resChars])
+            });
+            comp = nextComp;
+        }
+
+        if (ehNegativo) {
+            passos.push({
+                tipo: "highlight",
+                texto: `Como invertemos a conta no começo (<b>${formatar(a)}</b> era menor que <b>${formatar(b)}</b>), agora devolvemos o sinal de menos guardado (ficou devendo): o resultado final é <b>${formatar(res)}</b>.`,
+                board: renderSub(-1, { ...topOnes }, { ...botMod }, [...resChars])
+            });
+        }
+
+        return { sucesso: true, resultado: res, extra: "", passos };
+    }
+
+    /* ==================== 3. MULTIPLICAÇÃO (INTEIROS E DECIMAIS) ==================== */
+    function renderBoardMult(state) {
+        const { strA, strB, activeA, activeB, carries, oldCarries, lines, sumLine, sumCarry, showSumLine, newChar } = state;
+        const maxLen = Math.max(strA.length + 1, strB.length + 2, ...lines.map(l => l.text.length + 1), (sumLine || "").length + 1);
+        const padCarry = (map, cls) => strA.split("").map((_, i) => map[i] !== undefined ? `<span class="${cls}">${map[i]}</span>` : "&nbsp;").join("");
+        const renderDigits = (str, activeIdx) => str.split("").map((ch, i) => i === activeIdx ? `<span class="d-active">${ch}</span>` : ch).join("");
+
+        let html = `<div class="board-wrapper"><div class="board-header"><span>Multiplicação — Conta Armada</span></div><div class="chalkboard">`;
+        if (Object.keys(oldCarries || {}).length > 0) html += `<div class="row-old-carry">${padCarry(oldCarries, "d-old")}</div>`;
+        if (Object.keys(carries || {}).length > 0) html += `<div class="row-carry">${padCarry(carries, "d-carry")}</div>`;
+        html += `<div>${renderDigits(strA, activeA)}</div><div><span class="op-sign">×</span>${renderDigits(strB, activeB)}</div><div class="board-line"></div>`;
+
+        if (sumCarry && Object.keys(sumCarry).length > 0) {
+            let sc = "";
+            for (let i = maxLen - 1; i >= 0; i--) sc += sumCarry[i] ? `<span class="d-carry">${sumCarry[i]}</span>` : "&nbsp;";
+            html += `<div class="row-carry">${sc}</div>`;
+        }
+        lines.forEach((ln, idx) => {
+            const prefix = (showSumLine && idx === lines.length - 1) ? `<span class="op-sign">+</span>` : "";
+            const content = ln.text.split("").map((ch, i) => {
+                const posFromRight = ln.text.length - 1 - i;
+                if (posFromRight < ln.zeros) return `<span class="d-zero">${ch}</span>`;
+                if (idx === lines.length - 1 && i === 0 && newChar) return `<span class="d-new">${ch}</span>`;
+                return ch;
+            }).join("");
+            html += `<div>${prefix}${content}</div>`;
+        });
+        if (showSumLine) html += `<div class="board-line"></div><div><span class="d-new">${sumLine || "&nbsp;"}</span></div>`;
+        return html + `</div>${LEGENDA}</div>`;
+    }
+
+    function gerarPassosMultiplicacao(a, b) {
+        const passos = [];
+        const res = a * b;
+        const negativo = (a < 0) !== (b < 0) && res !== 0;
+        const absA = Math.abs(a), absB = Math.abs(b);
+
+        if (absA === 0 || absB === 0) {
+            passos.push({ texto: `Qualquer número multiplicado por <b>0</b> dá sempre <b>0</b>.` });
+            return { sucesso: true, resultado: 0, extra: "", passos };
+        }
+
+        const strOrigA = String(absA);
+        const strOrigB = String(absB);
+        const decA = (strOrigA.split(".")[1] || "").length;
+        const decB = (strOrigB.split(".")[1] || "").length;
+        const totalDec = decA + decB;
+
+        const intA = Number(strOrigA.replace(".", ""));
+        const intB = Number(strOrigB.replace(".", ""));
+
+        if (totalDec === 0 && intA < 10 && intB < 10) {
+            const rep = Array(intB).fill(intA).join(" + ");
+            passos.push({
+                texto: `Multiplicar <b>${intA} × ${intB}</b> significa somar o número <b>${intA}</b> exatamente <b>${intB} vezes</b>.`,
+                board: `<div class="board-wrapper"><div class="board-header"><span>Entendendo ${intA} × ${intB}</span></div>
+                        <div class="chalkboard" style="font-size:1.25rem;text-align:center;">${rep} = <span class="d-new">${intA * intB}</span></div></div>`
+            });
+            if (negativo) passos.push({ tipo: "highlight", texto: `Sinal diferente dá negativo: <b>${formatar(res)}</b>.` });
+            return { sucesso: true, resultado: res, extra: "", passos };
+        }
+
+        if (Number.isSafeInteger(intA) && Number.isSafeInteger(intB) && intA <= 999999 && intB <= 999999) {
+            const strA = String(intA), strB = String(intB), lines = [];
+            let oldCarries = {};
+
+            if (totalDec > 0) {
+                const descA = decA > 0 ? `<b>${formatar(absA)}</b> tem <b>${decA}</b> ${decA === 1 ? "casa" : "casas"}` : `<b>${formatar(absA)}</b> não tem vírgula`;
+                const descB = decB > 0 ? `<b>${formatar(absB)}</b> tem <b>${decB}</b> ${decB === 1 ? "casa" : "casas"}` : `<b>${formatar(absB)}</b> não tem vírgula`;
+                passos.push({
+                    tipo: "zero-step",
+                    texto: `Primeiro ignoramos a vírgula e guardamos o total de casas decimais: ${descA} e ${descB} (total: <b>${totalDec}</b>). Agora armamos a conta normal: <b>${strA} × ${strB}</b>.`,
+                    board: renderBoardMult({ strA, strB, activeA: -1, activeB: strB.length - 1, carries: {}, oldCarries: {}, lines: [] })
+                });
+            } else {
+                passos.push({
+                    texto: `Armamos a conta. Começamos pelo <b>último número de baixo (${strB[strB.length - 1]})</b>, multiplicando da direita para a esquerda.`,
+                    board: renderBoardMult({ strA, strB, activeA: -1, activeB: strB.length - 1, carries: {}, oldCarries: {}, lines: [] })
+                });
+            }
+
+            for (let j = strB.length - 1; j >= 0; j--) {
+                const shift = strB.length - 1 - j, dB = Number(strB[j]);
+                let carries = {}, lineText = "0".repeat(shift);
+                if (shift > 0) {
+                    lines.push({ text: lineText, zeros: shift });
+                    passos.push({
+                        tipo: "zero-step",
+                        texto: `Terminamos o <b>${strB[j + 1]}</b>! Riscamos o que subiu antes. Agora vamos usar o <b>${dB}</b>: colocamos <b>${shift === 1 ? 'um 0' : shift + ' zeros'}</b> na direita para pular a casa.`,
+                        board: renderBoardMult({ strA, strB, activeA: -1, activeB: j, carries: {}, oldCarries: { ...oldCarries }, lines: lines.map(l => ({ ...l })) })
+                    });
+                } else lines.push({ text: "", zeros: 0 });
+
+                let carry = 0;
+                for (let i = strA.length - 1; i >= 0; i--) {
+                    const dA = Number(strA[i]), prod = dB * dA, total = prod + carry;
+                    const write = (i === 0) ? String(total) : String(total % 10);
+                    const nextCarry = (i === 0) ? 0 : Math.floor(total / 10);
+                    lineText = write + lineText; lines[lines.length - 1].text = lineText;
+                    const nextCarries = { ...carries };
+                    if (nextCarry > 0) nextCarries[i - 1] = nextCarry;
+                    let msg = `Fazemos <b>${dB} × ${dA} = ${prod}</b>` + (carry > 0 ? `, + <b>${carry}</b> que subiu = <b>${total}</b>` : "") + `. `;
+                    msg += nextCarry > 0 ? `Deixamos o <b>${write}</b> e sobe o <b>${nextCarry}</b> para cima do <b>${strA[i - 1]}</b>.` : `Escrevemos <b>${write}</b>.`;
+                    passos.push({
+                        tipo: nextCarry > 0 ? "highlight" : "",
+                        texto: msg,
+                        board: renderBoardMult({ strA, strB, activeA: i, activeB: j, carries: nextCarries, oldCarries: { ...oldCarries }, lines: lines.map(l => ({ ...l })), newChar: true })
+                    });
+                    carries = nextCarries; carry = nextCarry;
+                }
+                oldCarries = { ...carries };
+            }
+
+            if (lines.length > 1) {
+                const maxCols = Math.max(...lines.map(l => l.text.length));
+                let sumLine = "", addCarry = 0;
+                const sumCarries = {};
+                for (let col = 0; col < maxCols; col++) {
+                    const colDigits = lines.map(l => { const idx = l.text.length - 1 - col; return idx >= 0 ? Number(l.text[idx]) : 0; });
+                    const somaCol = colDigits.reduce((acc, v) => acc + v, 0) + addCarry;
+                    const write = (col === maxCols - 1 && somaCol >= 10) ? String(somaCol) : String(somaCol % 10);
+                    const nextAddCarry = (col === maxCols - 1) ? 0 : Math.floor(somaCol / 10);
+                    sumLine = write + sumLine;
+                    if (nextAddCarry > 0) sumCarries[col + 1] = nextAddCarry;
+                    passos.push({
+                        tipo: nextAddCarry > 0 ? "highlight" : "",
+                        texto: `Na soma final: <b>${colDigits.join(" + ")}</b>${addCarry ? ` + <b>${addCarry}</b>` : ""} = <b>${somaCol}</b>. ${nextAddCarry ? `Deixa <b>${write}</b> e sobe <b>${nextAddCarry}</b>.` : `Escreve <b>${write}</b>.`}`,
+                        board: renderBoardMult({ strA, strB, activeA: -1, activeB: -1, carries: {}, oldCarries: {}, lines, showSumLine: true, sumLine, sumCarry: { ...sumCarries } })
+                    });
+                    addCarry = nextAddCarry;
+                }
+            }
+
+            if (totalDec > 0) {
+                const rawProd = String(intA * intB).padStart(totalDec + 1, "0");
+                const parteInt = rawProd.slice(0, -totalDec);
+                const parteDec = rawProd.slice(-totalDec);
+                const comVirgula = `${parteInt},${parteDec}`;
+                const finalLimpo = formatar(Math.abs(res));
+                const mudou = comVirgula !== finalLimpo;
+
+                passos.push({
+                    tipo: "zero-step",
+                    texto: `Agora devolvemos a vírgula! Contamos <b>${totalDec} ${totalDec === 1 ? "casa" : "casas"}</b> da direita para a esquerda em <b>${intA * intB}</b>: fica <b>${comVirgula}</b>${mudou ? ` (os zeros finais depois da vírgula podem sair, ficando <b>${finalLimpo}</b>)` : ""}.`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Devolvendo a vírgula (${totalDec} ${totalDec === 1 ? "casa" : "casas"})</span></div>
+                        <div class="chalkboard" style="text-align:center;">
+                            ${parteInt}<span class="d-zero">,</span><span class="d-active">${parteDec}</span>${mudou ? ` = <span class="d-new">${finalLimpo}</span>` : ""}
+                        </div>${LEGENDA}</div>`
+                });
+            }
+
+            if (negativo) passos.push({ tipo: "highlight", texto: `Sinal diferente dá negativo: <b>${formatar(res)}</b>.` });
+            return { sucesso: true, resultado: res, extra: "", passos };
+        }
+
+        return { sucesso: true, resultado: res, extra: "", passos: [
+            { texto: `Multiplicamos ignorando a vírgula e no final devolvemos o total de casas decimais: <b>${formatar(res)}</b>.` }
+        ]};
+    }
+
+    /* ==================== 4. DIVISÃO NA CHAVE ==================== */
+    function renderBoardDiv(dividend, divisor, quotient, historyLines) {
+        const leftHtml = [dividend, ...historyLines].join("\n");
+        return `<div class="board-wrapper">
+            <div class="board-header"><span>Divisão — Método da Chave</span></div>
+            <div class="div-grid">
+                <div class="div-left">${leftHtml}</div>
+                <div class="div-right">
+                    <div class="div-divisor">${divisor}</div>
+                    <div class="div-quotient">${quotient || "&nbsp;"}</div>
+                </div>
+            </div>${LEGENDA}</div>`;
+    }
+
+    function gerarPassosDivisao(a, b) {
+        if (b === 0) return { sucesso: false, erro: "Não é possível dividir por zero!" };
+        const res = a / b;
+        const absA = Math.abs(a), absB = Math.abs(b);
+
+        if (!Number.isSafeInteger(absA) || !Number.isSafeInteger(absB) || absA > 999999 || absB > 9999) {
+            return { sucesso: true, resultado: res, extra: "", passos: [
+                { texto: `Dividindo <b>${formatar(a)}</b> por <b>${formatar(b)}</b>, chegamos em <b>${formatar(res)}</b>.` }
+            ]};
+        }
+
+        const strA = String(absA);
+        const passos = [];
+        const history = [];
+        let quotient = "";
+        let idx = 0;
+        let current = 0;
+        let usedComma = false;
+
+        passos.push({
+            texto: `Montamos a chave: <b>${absA}</b> dividido por <b>${absB}</b>. Vamos olhar os números da <b>esquerda para a direita</b>.`,
+            board: renderBoardDiv(strA, absB, "", [])
+        });
+
+        let prefix = "";
+        while (idx < strA.length && Number(prefix + strA[idx]) < absB) {
+            prefix += strA[idx];
+            idx++;
+        }
+        if (idx < strA.length) {
+            prefix += strA[idx];
+            idx++;
+            current = Number(prefix);
+            if (prefix.length > 1) {
+                passos.push({
+                    texto: `O primeiro número (<b>${strA[0]}</b>) é menor que <b>${absB}</b>, então juntamos com o vizinho e pegamos o <b>${current}</b>.`,
+                    board: renderBoardDiv(`<span class="d-active">${prefix}</span>${strA.slice(idx)}`, absB, quotient, history)
+                });
+            }
+        } else {
+            current = absA;
+        }
+
+        let decCount = 0;
+        while (decCount < 4) {
+            if (current < absB) {
+                if (idx < strA.length) {
+                    const nextDig = strA[idx++];
+                    current = current * 10 + Number(nextDig);
+                    if (quotient !== "") {
+                        history.push(`  <span class="d-active">${current}</span>`);
+                        passos.push({
+                            texto: `Abaixamos o próximo número lá de cima (<b>${nextDig}</b>). Agora temos <b>${current}</b> para dividir por <b>${absB}</b>.`,
+                            board: renderBoardDiv(strA, absB, quotient, [...history])
+                        });
+                    }
+                    if (current < absB && quotient !== "") {
+                        quotient += "0";
+                        passos.push({
+                            tipo: "zero-step",
+                            texto: `Mesmo abaixando o ${nextDig}, <b>${current}</b> ainda é menor que <b>${absB}</b>! Colocamos um <b>0</b> na resposta.`,
+                            board: renderBoardDiv(strA, absB, quotient, [...history])
+                        });
+                    }
+                    continue;
+                } else {
+                    if (current === 0) break;
+                    current *= 10;
+                    if (!usedComma) {
+                        usedComma = true;
+                        quotient = (quotient === "" ? "0," : quotient + ",");
+                        history.push(`  ${current / 10}<span class="d-zero">0</span>`);
+                        passos.push({
+                            tipo: "zero-step",
+                            texto: `Acabaram os números lá em cima e sobrou <b>${current / 10}</b> (menor que ${absB}). Colocamos um <b>0</b> no resto (vira <b>${current}</b>) e uma <b>vírgula</b> na resposta (<b>${quotient}</b>)!`,
+                            board: renderBoardDiv(strA, absB, quotient, [...history])
+                        });
+                    } else {
+                        history.push(`  ${current / 10}<span class="d-zero">0</span>`);
+                        passos.push({
+                            tipo: "zero-step",
+                            texto: `Para continuar depois da vírgula, colocamos mais um <b>0</b> no resto (vira <b>${current}</b>).`,
+                            board: renderBoardDiv(strA, absB, quotient, [...history])
+                        });
+                    }
+                    decCount++;
+                    if (current < absB) {
+                        quotient += "0";
+                        continue;
+                    }
+                }
+            }
+
+            const q = Math.floor(current / absB);
+            const prod = q * absB;
+            const rem = current - prod;
+            quotient += String(q);
+
+            history.push(`<span class="op-sign">-</span>${prod}`);
+            history.push(`───`);
+            history.push(`  <span class="d-new">${rem}</span>`);
+
+            passos.push({
+                texto: `Qual número vezes <b>${absB}</b> chega mais perto de <b>${current}</b> sem passar? É o <b>${q}</b> (pois <b>${q} × ${absB} = ${prod}</b>). Subtraindo: <b>${current} - ${prod} = ${rem}</b>.`,
+                board: renderBoardDiv(strA, absB, quotient, [...history])
+            });
+
+            current = rem;
+            if (current === 0 && idx >= strA.length) break;
+        }
+
+        if (current !== 0) {
+            passos.push({
+                tipo: "highlight",
+                texto: `Essa divisão continua com mais casas decimais (dízima). Paramos aqui com <b>${quotient}...</b>`
+            });
+        }
+        return { sucesso: true, resultado: res, extra: `Inteiro: ${Math.floor(absA / absB)} | Resto inicial: ${absA % absB}`, passos };
+    }
+
+    /* ==================== 5. PORCENTAGEM ==================== */
+    function gerarPassosPorcentagem(a, b) {
+        const res = (a / 100) * b;
+        const passos = [];
+
+        passos.push({
+            texto: `Queremos calcular <b>${formatar(a)}% de ${formatar(b)}</b>. O símbolo <b>%</b> significa <b>dividido por 100</b>, e a palavra <b>"de"</b> vira <b>vezes (×)</b>.`,
+            board: `<div class="board-wrapper"><div class="board-header"><span>Porcentagem — Transformando em Fração</span></div>
+                <div class="frac-box">
+                    <div class="frac"><span class="frac-top d-active">${formatar(a)}</span><span class="frac-bot">100</span></div>
+                    <span class="op-sign">×</span>
+                    <span class="d-active">${formatar(b)}</span>
+                </div>${LEGENDA}</div>`
+        });
+
+        let den = 100;
+        let multB = b;
+
+        if (Number.isInteger(multB) && multB !== 0 && multB % 10 === 0) {
+            const zerosCortados = (multB % 100 === 0) ? 2 : 1;
+            const fator = zerosCortados === 2 ? 100 : 10;
+            const novoB = multB / fator;
+            const novoDen = den / fator;
+            const bStr = String(multB);
+            const denStr = String(den);
+
+            passos.push({
+                tipo: "zero-step",
+                texto: `<b>Atalho do Marcos Aba:</b> podemos <b>cortar ${zerosCortados === 1 ? "um zero" : "dois zeros"}</b> de cima (${bStr}) com o <b>100</b> de baixo! Assim a conta fica bem menor.`,
+                board: `<div class="board-wrapper"><div class="board-header"><span>Cortando zeros para facilitar</span></div>
+                    <div class="frac-box">
+                        <div class="frac"><span class="frac-top">${formatar(a)}</span><span class="frac-bot">${denStr.slice(0, -zerosCortados)}<span class="d-old">${"0".repeat(zerosCortados)}</span></span></div>
+                        <span class="op-sign">×</span>
+                        <span>${bStr.slice(0, -zerosCortados)}<span class="d-old">${"0".repeat(zerosCortados)}</span></span>
+                    </div>${LEGENDA}</div>`
+            });
+            den = novoDen;
+            multB = novoB;
+        }
+
+        if (den > 1) {
+            const dividido = a / den;
+            const casas = den === 10 ? "1 casa" : "2 casas";
+            passos.push({
+                tipo: "highlight",
+                texto: `Para dividir <b>${formatar(a)}</b> por <b>${den}</b> sem sofrer, basta <b>andar com a vírgula ${casas} para a esquerda</b>: vira <b>${formatar(dividido)}</b>.`,
+                board: `<div class="board-wrapper"><div class="board-header"><span>Andando com a vírgula</span></div>
+                    <div class="frac-box">
+                        <span class="d-carry">${formatar(dividido)}</span>
+                        <span class="op-sign">×</span>
+                        <span>${formatar(multB)}</span>
+                    </div>${LEGENDA}</div>`
+            });
+            passos.push({
+                texto: `Agora fazemos a multiplicação final: <b>${formatar(dividido)} × ${formatar(multB)} = ${formatar(res)}</b>.`,
+                board: `<div class="board-wrapper"><div class="board-header"><span>Multiplicação Final</span></div>
+                    <div class="frac-box">${formatar(dividido)} × ${formatar(multB)} = <span class="d-new">${formatar(res)}</span></div></div>`
+            });
+        } else {
+            passos.push({
+                texto: `Como cortamos os dois zeros do 100, só sobrou multiplicar: <b>${formatar(a)} × ${formatar(multB)} = ${formatar(res)}</b>.`,
+                board: `<div class="board-wrapper"><div class="board-header"><span>Multiplicação Final</span></div>
+                    <div class="frac-box">${formatar(a)} × ${formatar(multB)} = <span class="d-new">${formatar(res)}</span></div></div>`
+            });
+        }
+
+        return {
+            sucesso: true,
+            resultado: res,
+            extra: `Se for desconto: ${formatar(b - res)} | Se for acréscimo: ${formatar(b + res)}`,
+            passos
+        };
+    }
+
+    function calcular() {
+        const match = normalizar(expressao).match(padrao);
+        if (!match) {
+            document.getElementById("notebookContent").innerHTML =
+                `<div class="step-card error">Digite dois números com um sinal no meio (ex.: <b>486 ÷ 5</b> ou <b>17,5 % 80</b>).</div>`;
+            return;
+        }
+        const a = Number(match[1]), op = match[2], b = Number(match[3]);
+        let dados;
+        if (op === "+") dados = gerarPassosAdicao(a, b);
+        else if (op === "-") dados = gerarPassosSubtracao(a, b);
+        else if (op === "*") dados = gerarPassosMultiplicacao(a, b);
+        else if (op === "/") dados = gerarPassosDivisao(a, b);
+        else if (op === "%") dados = gerarPassosPorcentagem(a, b);
+
+        if (!dados.sucesso) {
+            document.getElementById("notebookContent").innerHTML = `<div class="step-card error">${dados.erro}</div>`;
+            return;
+        }
+        passosAtuais = dados.passos;
+        resultadoCorreto = dados.resultado;
+        extraAtual = dados.extra;
+        indiceAtual = 0;
+        concluido = true;
+        renderizar();
+    }
+
+    function renderizar() {
+        const box = document.getElementById("notebookContent");
+        if (modoAtual === "guiado") {
+            const p = passosAtuais[indiceAtual];
+            const pct = Math.round(((indiceAtual + 1) / passosAtuais.length) * 100);
+            const terminou = indiceAtual === passosAtuais.length - 1;
+
+            let html = `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+            if (p.board) html += p.board;
+            html += `<div class="step-card current"><span class="step-num">Passo ${indiceAtual + 1} de ${passosAtuais.length}</span>${p.texto}</div>`;
+            if (terminou) {
+                html += `<div class="step-card final">Resultado Final: <b>${formatar(resultadoCorreto)}</b>${extraAtual ? `<br><small>${extraAtual}</small>` : ""}</div>`;
+            }
+            html += `<div class="controls">
+                <button class="action-btn secondary" onclick="mudarPasso(-1)" ${indiceAtual === 0 ? "disabled" : ""}>← Voltar</button>
+                <button class="action-btn" onclick="mudarPasso(1)" ${terminou ? "disabled" : ""}>${terminou ? "Conta Concluída ✓" : "Próximo passo →"}</button>
+            </div>`;
+            box.innerHTML = html;
+
+        } else if (modoAtual === "completo") {
+            const ultimoBoard = [...passosAtuais].reverse().find(p => p.board)?.board || "";
+            let html = ultimoBoard + `<div class="steps-area">`;
+            html += passosAtuais.map((p, i) =>
+                `<div class="step-card ${p.tipo || ""}"><span class="step-num">${i + 1}</span>${p.texto}</div>`
+            ).join("");
+            html += `<div class="step-card final">Resultado Final: <b>${formatar(resultadoCorreto)}</b>${extraAtual ? `<br><small>${extraAtual}</small>` : ""}</div></div>`;
+            box.innerHTML = html;
+
+        } else if (modoAtual === "praticar") {
+            box.innerHTML = `
+                <div class="step-card">
+                    <b>Resolva primeiro no papel:</b> quanto dá <b>${bonito(expressao)}</b>?
+                    <input type="text" inputmode="decimal" id="respUsuario" class="verify-input" placeholder="Digite sua resposta...">
+                    <button class="action-btn" style="margin-top:10px;width:100%" onclick="checarResposta()">Conferir minha resposta</button>
+                </div>
+                <div id="feedbackVerify"></div>`;
+        }
+    }
+
+    function mudarPasso(delta) {
+        indiceAtual = Math.max(0, Math.min(passosAtuais.length - 1, indiceAtual + delta));
+        renderizar();
+    }
+
+    function checarResposta() {
+        const raw = normalizar(document.getElementById("respUsuario").value);
+        const val = Number(raw);
+        const fb = document.getElementById("feedbackVerify");
+        if (!raw || !Number.isFinite(val)) {
+            fb.innerHTML = `<div class="step-card highlight">Digite um número antes de conferir!</div>`;
+            return;
+        }
+        if (Math.abs(val - resultadoCorreto) < 1e-6) {
+            fb.innerHTML = `<div class="step-card final">Acertou em cheio! <b>${bonito(expressao)} = ${formatar(resultadoCorreto)}</b>.</div>`;
+        } else {
+            fb.innerHTML = `<div class="step-card error">
+                Ainda não é <b>${formatar(val)}</b>. Veja o primeiro passo para destravar:<br><br>
+                <b>Dica:</b> ${passosAtuais[0].texto}
+            </div>`;
+        }
+    }
+</script>
+</body>
+</html>
