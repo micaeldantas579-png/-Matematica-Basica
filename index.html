@@ -25,7 +25,7 @@
     .card {
       background: #ffffff;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       border-radius: 20px;
       padding: 26px 28px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
@@ -329,6 +329,69 @@
     .btn-dica:hover { background: #fef3c7; border-color: #f59e0b; }
     .btn-dica:focus { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
 
+    .btn-ver-lousa {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 2px solid #99f6e4;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ver-lousa:hover { background: #ccfbf1; border-color: #0d9488; }
+
+    .card-lacuna {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f0fdfa;
+      border: 2px solid #99f6e4;
+      color: #134e4a;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .card-lacuna-titulo {
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+    .card-lacuna-botoes {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-lacuna-ir {
+      flex: 1;
+      background: #0d9488;
+      color: #fff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-lacuna-ir:hover { background: #0f766e; }
+    .btn-lacuna-ficar {
+      flex: 0.85;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-lacuna-ficar:hover { background: #f8fafc; }
+
     .btn-proxima {
       width: 100%;
       margin-top: 14px;
@@ -513,6 +576,19 @@
 
       <div id="caixa-feedback" class="feedback"></div>
 
+      <button id="btn-ver-lousa" class="btn-ver-lousa" onclick="abrirContaNaLousa()">
+        🧮 Ver esta conta armada na Lousa Didática
+      </button>
+
+      <div id="card-lacuna" class="card-lacuna">
+        <div class="card-lacuna-titulo">🧭 Detector de Lacunas</div>
+        <div id="card-lacuna-texto"></div>
+        <div class="card-lacuna-botoes">
+          <button class="btn-lacuna-ir" onclick="aceitarLacuna()">🧮 Abrir Lousa agora</button>
+          <button class="btn-lacuna-ficar" onclick="dispensarLacuna()">Continuar aqui mesmo</button>
+        </div>
+      </div>
+
       <button id="btn-proxima" class="acao btn-proxima" onclick="irParaProxima()">Próxima Questão →</button>
     </div>
 
@@ -544,6 +620,8 @@
   <script>
     let faseAtiva = "1";
     let questaoAtual = { numero: 1, total: 6 };
+    let contaLousaAtual = null;
+    let contaLacunaAtual = null;
 
     const campoF1 = document.getElementById("campo-f1");
     const campoF3 = document.getElementById("campo-f3");
@@ -551,6 +629,8 @@
     const btnVerificarF2 = document.getElementById("btn-verificar-f2");
     const btnVerificarF3 = document.getElementById("btn-verificar-f3");
     const btnDica = document.getElementById("btn-dica");
+    const btnVerLousa = document.getElementById("btn-ver-lousa");
+    const cardLacuna = document.getElementById("card-lacuna");
     const btnProxima = document.getElementById("btn-proxima");
     const btnTrocar = document.getElementById("btn-trocar");
     const caixaFeedback = document.getElementById("caixa-feedback");
@@ -573,14 +653,22 @@
       },
     };
 
-    function iniciarMenu() {
-      if (window.pywebview && window.pywebview.api) {
+    let iniciou = false;
+    function inicializarApp() {
+      if (iniciou || !window.pywebview || !window.pywebview.api) return;
+      iniciou = true;
+
+      const params = new URLSearchParams(window.location.search);
+      const faseUrl = params.get("fase");
+      if (faseUrl && ["1", "2", "3"].includes(faseUrl)) {
+        abrirFase(faseUrl);
+      } else {
         atualizarResumoMenu();
       }
     }
 
-    window.addEventListener("pywebviewready", iniciarMenu);
-    window.addEventListener("DOMContentLoaded", iniciarMenu);
+    window.addEventListener("pywebviewready", inicializarApp);
+    window.addEventListener("DOMContentLoaded", inicializarApp);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && btnProxima.style.display === "block") {
@@ -600,6 +688,42 @@
 
     function abrirLousa() {
       window.location.href = "lousa.html";
+    }
+
+    function abrirContaNaLousa() {
+      if (!contaLousaAtual) return;
+      window.location.href = `lousa.html?conta=${encodeURIComponent(contaLousaAtual)}&origem=${encodeURIComponent(faseAtiva)}`;
+    }
+
+    function aceitarLacuna() {
+      const conta = contaLacunaAtual || "27×23";
+      window.location.href = `lousa.html?conta=${encodeURIComponent(conta)}&origem=${encodeURIComponent(faseAtiva)}`;
+    }
+
+    async function dispensarLacuna() {
+      cardLacuna.style.display = "none";
+      contaLacunaAtual = null;
+      await window.pywebview.api.dispensar_lacuna();
+    }
+
+    function atualizarApoiosLousa(dados) {
+      if (dados.conta_lousa) {
+        contaLousaAtual = dados.conta_lousa;
+        btnVerLousa.textContent = `🧮 Ver "${dados.conta_lousa.replace("×", " × ")}" armada na Lousa`;
+        btnVerLousa.style.display = "block";
+      } else {
+        contaLousaAtual = null;
+        btnVerLousa.style.display = "none";
+      }
+
+      if (dados.sugestao_lacuna) {
+        contaLacunaAtual = dados.sugestao_lacuna.conta;
+        document.getElementById("card-lacuna-texto").textContent = dados.sugestao_lacuna.mensagem;
+        cardLacuna.style.display = "block";
+      } else {
+        contaLacunaAtual = null;
+        cardLacuna.style.display = "none";
+      }
     }
 
     function mostrarSecao(id) {
@@ -724,6 +848,7 @@
       caixaFeedback.textContent = "";
       btnProxima.style.display = "none";
       atualizarBotaoDica(dados.erros || 0);
+      atualizarApoiosLousa(dados);
 
       ["bloco-fase1", "bloco-fase2", "bloco-fase3"].forEach((id) => {
         document.getElementById(id).style.display = "none";
@@ -765,6 +890,7 @@
         if (typeof resposta.erros === "number") {
           atualizarBotaoDica(resposta.erros);
         }
+        atualizarApoiosLousa(resposta);
       } catch (erro) {
         caixaFeedback.className = "feedback invalido";
         caixaFeedback.textContent = "⚠️ Erro ao pedir dica: " + erro.message;
@@ -789,6 +915,8 @@
         else btnVerificarF3.style.display = "none";
 
         btnDica.style.display = "none";
+        btnVerLousa.style.display = "none";
+        cardLacuna.style.display = "none";
         btnProxima.style.display = "block";
         btnProxima.focus();
 
@@ -798,6 +926,7 @@
         if (typeof resposta.erros === "number") {
           atualizarBotaoDica(resposta.erros);
         }
+        atualizarApoiosLousa(resposta);
         campoAtual.select();
       }
     }

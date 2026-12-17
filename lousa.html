@@ -5,115 +5,128 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lousa Didática — Método Caderno Passo a Passo</title>
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
         body {
-            background-color: #0b1120;
-            color: #f8fafc;
+            background-color: #f1f5f9;
+            color: #1e293b;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 58px 16px 16px;
+            padding: 16px;
+            gap: 12px;
         }
 
-        /* BOTÃO FIXO PARA VOLTAR AO MENU */
-        .top-back-bar {
-            position: fixed;
-            top: 14px;
-            left: 16px;
-            z-index: 100;
+        .top-bar {
+            width: 100%;
+            max-width: 1020px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         .btn-voltar-menu {
-            background: #1e293b;
-            color: #e2e8f0;
-            border: 1px solid #475569;
+            background: #ffffff;
+            color: #334155;
+            border: 2px solid #e2e8f0;
             padding: 8px 14px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.15s, border-color 0.15s;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            transition: all 0.15s;
         }
         .btn-voltar-menu:hover {
-            background: #334155;
-            border-color: #38bdf8;
+            border-color: #0d9488;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        .top-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #0f766e;
+            background: #ccfbf1;
+            padding: 5px 12px;
+            border-radius: 99px;
         }
 
         .app-container {
             display: grid;
             grid-template-columns: 330px 1fr;
             gap: 20px;
-            background: #1e293b;
+            background: #ffffff;
             padding: 22px;
-            border-radius: 18px;
+            border-radius: 20px;
             width: 100%;
-            max-width: 1050px;
-            box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+            max-width: 1020px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
         }
 
         /* LADO ESQUERDO: CALCULADORA */
         .calc-panel { display: flex; flex-direction: column; gap: 12px; }
         .display {
-            background: #0f172a;
-            color: #38bdf8;
+            background: #f8fafc;
+            color: #0f172a;
             font-family: 'Consolas', monospace;
             font-size: 1.9rem;
+            font-weight: 700;
             text-align: right;
             padding: 15px;
             border-radius: 12px;
-            border: 2px solid #334155;
+            border: 2px solid #cbd5e1;
             min-height: 68px;
             width: 100%;
             outline: none;
         }
-        .display:focus { border-color: #38bdf8; }
+        .display:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
 
         .examples-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-        .examples-label { font-size: 0.75rem; color: #94a3b8; width: 100%; margin-bottom: 2px; }
+        .examples-label { font-size: 0.78rem; font-weight: 600; color: #64748b; width: 100%; margin-bottom: 2px; }
         .chip {
-            background: #0f172a;
-            color: #cbd5e1;
-            border: 1px solid #334155;
-            padding: 5px 9px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 5px 10px;
             font-size: 0.78rem;
             font-weight: 600;
             border-radius: 999px;
             cursor: pointer;
             transition: 0.15s;
         }
-        .chip:hover { border-color: #38bdf8; color: #38bdf8; }
+        .chip:hover { border-color: #0d9488; color: #0f766e; background: #f0fdfa; }
 
         .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         .keypad button {
-            background: #334155;
-            color: #f8fafc;
-            border: none;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
             padding: 16px;
             font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 10px;
+            font-weight: 700;
+            border-radius: 12px;
             cursor: pointer;
             transition: transform 0.08s, background 0.15s;
         }
         .keypad button:active { transform: scale(0.96); }
-        .keypad button:hover { background: #475569; }
-        .btn-op { background: #1d4ed8 !important; }
-        .btn-op:hover { background: #2563eb !important; }
-        .btn-clear { background: #b91c1c !important; }
-        .btn-clear:hover { background: #dc2626 !important; }
-        .btn-equal { background: #16a34a !important; grid-row: span 2; font-size: 1.6rem !important; }
-        .btn-equal:hover { background: #22c55e !important; }
-        .engine-badge { font-size: 0.72rem; color: #64748b; text-align: right; }
+        .keypad button:hover { background: #e2e8f0; }
+        .btn-op { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
+        .btn-op:hover { background: #dbeafe !important; }
+        .btn-clear { background: #fef2f2 !important; color: #b91c1c !important; border-color: #fecaca !important; }
+        .btn-clear:hover { background: #fee2e2 !important; }
+        .btn-equal { background: #0d9488 !important; color: #ffffff !important; border-color: #0d9488 !important; grid-row: span 2; font-size: 1.6rem !important; }
+        .btn-equal:hover { background: #0f766e !important; }
+        .engine-badge { font-size: 0.74rem; color: #94a3b8; text-align: right; }
 
         /* LADO DIREITO: CADERNO */
         .notebook-panel {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            background: #0f172a;
+            background: #f8fafc;
             padding: 18px;
-            border-radius: 14px;
-            border: 1px solid #334155;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
             min-width: 0;
         }
         .tabs { display: flex; gap: 8px; }
@@ -121,21 +134,22 @@
             flex: 1;
             padding: 10px 8px;
             font-size: 0.88rem;
-            font-weight: 600;
-            background: #1e293b;
-            color: #94a3b8;
-            border: 1px solid transparent;
-            border-radius: 8px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #475569;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
+            transition: all 0.15s;
         }
-        .tab.active { background: #0284c7; color: #fff; }
-        .tab:hover:not(.active) { border-color: #475569; color: #e2e8f0; }
+        .tab.active { background: #2563eb; color: #ffffff; }
+        .tab:hover:not(.active) { background: #cbd5e1; color: #1e293b; }
 
         /* LOUSA VISUAL */
         .board-wrapper {
-            background: #131c31;
-            border: 1px solid #293548;
-            border-radius: 12px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
             padding: 14px 16px;
             display: flex;
             flex-direction: column;
@@ -147,22 +161,24 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.76rem;
-            color: #94a3b8;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #64748b;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
         .chalkboard {
             font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 1.65rem;
+            font-size: 1.7rem;
             line-height: 1.4;
             letter-spacing: 0.14em;
             text-align: right;
+            color: #1e293b;
             padding: 6px 12px;
         }
-        .row-carry { font-size: 0.98rem; min-height: 1.25em; color: #fb923c; }
-        .row-old-carry { font-size: 0.88rem; min-height: 1.1em; color: #64748b; text-decoration: line-through; }
-        .board-line { border-top: 2px solid #64748b; margin: 4px 0; }
+        .row-carry { font-size: 0.98rem; min-height: 1.25em; color: #ea580c; font-weight: 700; }
+        .row-old-carry { font-size: 0.88rem; min-height: 1.1em; color: #94a3b8; text-decoration: line-through; }
+        .board-line { border-top: 2px solid #334155; margin: 4px 0; }
 
         /* LOUSA DE DIVISÃO NA CHAVE */
         .div-grid {
@@ -172,17 +188,18 @@
             font-family: 'Consolas', 'Courier New', monospace;
             font-size: 1.45rem;
             align-items: start;
+            color: #1e293b;
         }
         .div-left { text-align: left; white-space: pre; line-height: 1.35; }
         .div-right { display: flex; flex-direction: column; }
         .div-divisor {
-            border-left: 2px solid #94a3b8;
-            border-bottom: 2px solid #94a3b8;
+            border-left: 2px solid #334155;
+            border-bottom: 2px solid #334155;
             padding: 0 12px 2px 8px;
-            color: #38bdf8;
+            color: #2563eb;
             font-weight: bold;
         }
-        .div-quotient { padding: 4px 8px; color: #4ade80; font-weight: bold; }
+        .div-quotient { padding: 4px 8px; color: #16a34a; font-weight: bold; }
 
         /* LOUSA DE FRAÇÃO (PORCENTAGEM) */
         .frac-box {
@@ -193,28 +210,29 @@
             font-family: 'Consolas', monospace;
             font-size: 1.45rem;
             flex-wrap: wrap;
+            color: #1e293b;
         }
         .frac { display: inline-flex; flex-direction: column; align-items: center; }
-        .frac-top { border-bottom: 2px solid #94a3b8; padding: 0 8px 2px; }
+        .frac-top { border-bottom: 2px solid #334155; padding: 0 8px 2px; }
         .frac-bot { padding: 2px 8px 0; }
 
-        /* CORES DIDÁTICAS */
-        .d-active { color: #fde047; font-weight: bold; }
-        .d-carry { color: #fb923c; font-weight: bold; }
-        .d-old { color: #64748b; text-decoration: line-through; }
-        .d-zero { color: #c084fc; font-weight: bold; }
-        .d-new { color: #4ade80; font-weight: bold; }
-        .op-sign { color: #38bdf8; margin-right: 6px; }
-        .mini-one { font-size: 0.72em; vertical-align: super; color: #fb923c; font-weight: bold; }
+        /* CORES DIDÁTICAS (ALTO CONTRASTE NO TEMA CLARO) */
+        .d-active { color: #b45309; background: #fef3c7; border-radius: 4px; padding: 0 2px; font-weight: bold; }
+        .d-carry { color: #ea580c; font-weight: bold; }
+        .d-old { color: #94a3b8; text-decoration: line-through; }
+        .d-zero { color: #7c3aed; font-weight: bold; }
+        .d-new { color: #16a34a; font-weight: bold; }
+        .op-sign { color: #2563eb; font-weight: bold; margin-right: 6px; }
+        .mini-one { font-size: 0.72em; vertical-align: super; color: #ea580c; font-weight: bold; }
 
         .legend {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            font-size: 0.73rem;
-            color: #94a3b8;
+            gap: 12px;
+            font-size: 0.74rem;
+            color: #64748b;
             justify-content: center;
-            border-top: 1px dashed #293548;
+            border-top: 1px dashed #cbd5e1;
             padding-top: 8px;
             width: 100%;
         }
@@ -230,56 +248,60 @@
             padding-right: 4px;
         }
         .step-card {
-            background: #1e293b;
-            padding: 12px 15px;
-            border-radius: 10px;
-            border-left: 4px solid #38bdf8;
-            font-size: 0.95rem;
+            background: #ffffff;
+            color: #334155;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #2563eb;
+            font-size: 0.94rem;
             line-height: 1.55;
         }
-        .step-card.current { border-left-color: #fde047; background: #263147; }
-        .step-card.highlight { border-left-color: #fb923c; background: #2a221c; }
-        .step-card.zero-step { border-left-color: #c084fc; background: #231936; }
-        .step-card.error { border-left-color: #ef4444; background: #3b1219; }
-        .step-card.final { border-left-color: #22c55e; background: #052e16; font-size: 1.03rem; }
+        .step-card.current { border-left-color: #f59e0b; background: #fffbeb; color: #78350f; }
+        .step-card.highlight { border-left-color: #ea580c; background: #fff7ed; color: #7c2d12; }
+        .step-card.zero-step { border-left-color: #7c3aed; background: #f5f3ff; color: #4c1d95; }
+        .step-card.error { border-left-color: #ef4444; background: #fef2f2; color: #991b1b; }
+        .step-card.final { border-left-color: #16a34a; background: #f0fdf4; color: #166534; font-size: 1.02rem; }
 
         .step-num {
             display: inline-block;
-            background: #0f172a;
-            color: #38bdf8;
+            background: #e2e8f0;
+            color: #1e293b;
             font-size: 0.74rem;
-            font-weight: bold;
-            padding: 2px 7px;
+            font-weight: 700;
+            padding: 2px 8px;
             border-radius: 6px;
             margin-right: 6px;
         }
         .controls { display: flex; gap: 8px; margin-top: 4px; }
         .action-btn {
             flex: 1;
-            background: #0284c7;
+            background: #2563eb;
             color: #fff;
             border: none;
             padding: 11px 14px;
             font-size: 0.92rem;
-            font-weight: 600;
-            border-radius: 8px;
+            font-weight: 700;
+            border-radius: 10px;
             cursor: pointer;
+            transition: background 0.15s;
         }
-        .action-btn:hover { background: #0369a1; }
-        .action-btn.secondary { background: #334155; flex: 0.5; }
-        .action-btn.secondary:hover { background: #475569; }
-        .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .action-btn:hover { background: #1d4ed8; }
+        .action-btn.secondary { background: #e2e8f0; color: #334155; flex: 0.5; }
+        .action-btn.secondary:hover { background: #cbd5e1; }
+        .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .verify-input {
-            width: 100%; padding: 11px; margin-top: 10px; border-radius: 8px;
-            border: 1px solid #475569; background: #0f172a; color: #fff;
-            font-size: 1.15rem; font-family: monospace;
+            width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px;
+            border: 2px solid #cbd5e1; background: #ffffff; color: #0f172a;
+            font-size: 1.15rem; font-family: monospace; outline: none;
         }
-        .progress-bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-        .progress-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.25s ease; }
+        .verify-input:focus { border-color: #2563eb; }
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #2563eb); width: 0%; transition: width 0.25s ease; }
 
         @media (max-width: 780px) {
-            body { padding: 58px 10px 10px; align-items: flex-start; }
+            body { padding: 12px; align-items: flex-start; }
             .app-container { grid-template-columns: 1fr; padding: 14px; }
             .steps-area { max-height: none; }
         }
@@ -287,8 +309,9 @@
 </head>
 <body>
 
-<div class="top-back-bar">
-    <button class="btn-voltar-menu" onclick="window.location.href='index.html'">← Voltar ao Menu</button>
+<div class="top-bar">
+    <button id="btn-voltar-lousa" class="btn-voltar-menu" onclick="voltarOrigem()">← Voltar ao Menu</button>
+    <span class="top-badge">🧮 Lousa Didática • Método Caderno</span>
 </div>
 
 <div class="app-container">
@@ -359,6 +382,7 @@
     let resultadoCorreto = null;
     let extraAtual = "";
     let concluido = false;
+    let origemFase = null;
 
     const display = document.getElementById("display");
     const numeroRegex = '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)';
@@ -369,11 +393,33 @@
     const formatar = n => Number(n.toPrecision(12)).toString().replace('.', ',');
 
     const LEGENDA = `<div class="legend">
-        <span><i class="dot" style="background:#fde047"></i>Em uso agora</span>
-        <span><i class="dot" style="background:#fb923c"></i>Subiu / Compensou</span>
-        <span><i class="dot" style="background:#c084fc"></i>Zero auxiliar / Vírgula</span>
-        <span><i class="dot" style="background:#4ade80"></i>Resultado</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Em uso agora</span>
+        <span><i class="dot" style="background:#ea580c"></i>Subiu / Compensou</span>
+        <span><i class="dot" style="background:#7c3aed"></i>Zero auxiliar / Vírgula</span>
+        <span><i class="dot" style="background:#16a34a"></i>Resultado</span>
     </div>`;
+
+    function voltarOrigem() {
+        if (origemFase) {
+            window.location.href = `index.html?fase=${encodeURIComponent(origemFase)}`;
+        } else {
+            window.location.href = "index.html";
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const origem = params.get("origem");
+        if (origem && ["1", "2", "3"].includes(origem)) {
+            origemFase = origem;
+            document.getElementById("btn-voltar-lousa").textContent = `← Voltar para a Fase ${origem}`;
+        }
+
+        const contaRecebida = params.get("conta");
+        if (contaRecebida) {
+            usarExemplo(contaRecebida);
+        }
+    });
 
     window.addEventListener("pywebviewready", () => {
         document.getElementById("engineStatus").innerText = "Lousa Didática • Modo Caderno";

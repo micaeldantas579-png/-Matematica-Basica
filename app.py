@@ -38,6 +38,39 @@ def formatar_base(base_str, tipo):
     return base_str
 
 
+def gerar_conta_lousa(fase_id, item):
+    """Retorna uma expressão simples que a Lousa Didática consegue armar."""
+    if fase_id == "1":
+        base = item["base"]
+        exp = item["expoente"]
+        tipo = item["tipo"]
+        if exp <= 1:
+            return None
+        if tipo in ("inteiro", "decimal"):
+            return f"{base}×{base}"
+        _, den = base.split("/")
+        return f"{den}×{den}"
+
+    if fase_id == "2":
+        exps = item["expoentes"]
+        regra = item["regra"]
+        if regra == "multiplicacao":
+            return f"{exps[0]}+{exps[1]}"
+        if regra == "divisao":
+            return f"{exps[0]}-{exps[1]}"
+        return f"{exps[0]}×{exps[1]}"
+
+    if fase_id == "3":
+        tipo = item["tipo"]
+        if tipo in ("inteiro", "decimal"):
+            r = item["raiz"]
+            return f"{r}×{r}"
+        _, den = item["raiz"].split("/")
+        return f"{den}×{den}"
+
+    return None
+
+
 # ==========================================
 # GERADORES ALEATÓRIOS CONTROLADOS
 # ==========================================
@@ -437,6 +470,7 @@ class Api:
             "exercicios": gerar_lista_fase(fase_id),
             "indice": 0,
             "erros": 0,
+            "socorros_seguidos": 0,
             "ultima_resposta": None,
             "acertos_sem_socorro": 0,
             "para_revisar": [],
@@ -466,6 +500,18 @@ class Api:
                 json.dump(self.estados, f, ensure_ascii=False, indent=2)
         except OSError:
             pass
+
+    def _montar_sugestao_lacuna(self, fid, est, item):
+        if est.get("socorros_seguidos", 0) < 2:
+            return None
+        conta = gerar_conta_lousa(fid, item) or "27×23"
+        return {
+            "mensagem": (
+                "Percebi que você precisou da Dica Final 2 vezes seguidas. "
+                "Que tal revisar rapidinho a conta armada na Lousa Didática antes de continuar?"
+            ),
+            "conta": conta,
+        }
 
     def obter_resumo_menu(self):
         resumo = {}
@@ -509,6 +555,12 @@ class Api:
         self._salvar_progresso()
         return self.obter_questao_atual()
 
+    def dispensar_lacuna(self):
+        est = self.estados[self.fase_atual]
+        est["socorros_seguidos"] = 0
+        self._salvar_progresso()
+        return {"ok": True}
+
     def obter_questao_atual(self):
         fid = self.fase_atual
         est = self.estados[fid]
@@ -532,6 +584,8 @@ class Api:
             "total": len(lista),
             "modo_revisao": est["modo_revisao"],
             "erros": est["erros"],
+            "conta_lousa": gerar_conta_lousa(fid, item) if est["erros"] >= 3 else None,
+            "sugestao_lacuna": self._montar_sugestao_lacuna(fid, est, item),
         }
 
         if fid == "1":
@@ -556,15 +610,27 @@ class Api:
         return avaliar_fase3(item, palpite, numero_erro)
 
     def pedir_dica(self):
-        est = self.estados[self.fase_atual]
+        fid = self.fase_atual
+        est = self.estados[fid]
         if est["acertou_atual"] or est["indice"] >= len(est["exercicios"]):
             return {"status": "invalido", "mensagem": "Esta questão já foi concluída!"}
 
+        erros_antes = est["erros"]
         est["erros"] += 1
         item = est["exercicios"][est["indice"]]
         _, mensagem = self._avaliar(item, None, est["erros"])
+
+        if erros_antes < 3 and est["erros"] >= 3:
+            est["socorros_seguidos"] = est.get("socorros_seguidos", 0) + 1
+
         self._salvar_progresso()
-        return {"status": "dica", "mensagem": mensagem, "erros": est["erros"]}
+        return {
+            "status": "dica",
+            "mensagem": mensagem,
+            "erros": est["erros"],
+            "conta_lousa": gerar_conta_lousa(fid, item) if est["erros"] >= 3 else None,
+            "sugestao_lacuna": self._montar_sugestao_lacuna(fid, est, item),
+        }
 
     def verificar_resposta(self, entrada):
         fid = self.fase_atual
@@ -615,15 +681,25 @@ class Api:
                 est["acertou_atual"] = True
                 if est["erros"] < 3:
                     est["acertos_sem_socorro"] += 1
+                    est["socorros_seguidos"] = 0
                 else:
                     est["para_revisar"].append(item)
             self._salvar_progresso()
             return {"status": "acerto", "mensagem": mensagem, "erros": est["erros"]}
         else:
+            erros_antes = est["erros"]
             est["ultima_resposta"] = texto
             est["erros"] += 1
+            if erros_antes < 3 and est["erros"] >= 3:
+                est["socorros_seguidos"] = est.get("socorros_seguidos", 0) + 1
             self._salvar_progresso()
-            return {"status": "dica", "mensagem": mensagem, "erros": est["erros"]}
+            return {
+                "status": "dica",
+                "mensagem": mensagem,
+                "erros": est["erros"],
+                "conta_lousa": gerar_conta_lousa(fid, item) if est["erros"] >= 3 else None,
+                "sugestao_lacuna": self._montar_sugestao_lacuna(fid, est, item),
+            }
 
     def trocar_questao_atual(self):
         fid = self.fase_atual
@@ -664,6 +740,7 @@ class Api:
         est["para_revisar"] = []
         est["indice"] = 0
         est["erros"] = 0
+        est["socorros_seguidos"] = 0
         est["ultima_resposta"] = None
         est["acertos_sem_socorro"] = 0
         est["modo_revisao"] = True
