@@ -24,6 +24,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         .btn-voltar-menu {
             background: #ffffff;
@@ -95,11 +97,6 @@
             transition: 0.15s;
         }
         .chip:hover { border-color: #0d9488; color: #0f766e; background: #f0fdfa; }
-        .chip.active {
-            background: #0d9488;
-            color: #ffffff;
-            border-color: #0d9488;
-        }
 
         .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         .keypad button {
@@ -121,7 +118,7 @@
         .btn-clear:hover { background: #fee2e2 !important; }
         .btn-equal { background: #0d9488 !important; color: #ffffff !important; border-color: #0d9488 !important; grid-row: span 2; font-size: 1.6rem !important; }
         .btn-equal:hover { background: #0f766e !important; }
-        .engine-badge { font-size: 0.74rem; color: #94a3b8; text-align: right; }
+        .engine-badge { font-size: 0.74rem; color: #64748b; text-align: center; }
 
         /* LADO DIREITO: CADERNO */
         .notebook-panel {
@@ -160,6 +157,7 @@
             flex-direction: column;
             align-items: center;
             gap: 10px;
+            overflow-x: auto;
         }
         .board-header {
             width: 100%;
@@ -176,10 +174,21 @@
             font-family: 'Consolas', 'Courier New', monospace;
             font-size: 1.7rem;
             line-height: 1.4;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.12em;
             text-align: right;
             color: #1e293b;
-            padding: 6px 12px;
+            padding: 6px 10px;
+            max-width: 100%;
+            word-break: break-word;
+        }
+        .chalkboard.wrap-center {
+            letter-spacing: 0.04em;
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
         }
         .row-carry { font-size: 0.98rem; min-height: 1.25em; color: #ea580c; font-weight: 700; }
         .row-old-carry { font-size: 0.88rem; min-height: 1.1em; color: #94a3b8; text-decoration: line-through; }
@@ -222,12 +231,12 @@
         .frac-bot { padding: 2px 8px 0; }
 
         /* CORES DIDÁTICAS (ALTO CONTRASTE NO TEMA CLARO) */
-        .d-active { color: #b45309; background: #fef3c7; border-radius: 4px; padding: 0 2px; font-weight: bold; }
+        .d-active { color: #b45309; background: #fef3c7; border-radius: 4px; padding: 0 3px; font-weight: bold; }
         .d-carry { color: #ea580c; font-weight: bold; }
         .d-old { color: #94a3b8; text-decoration: line-through; }
         .d-zero { color: #7c3aed; font-weight: bold; }
         .d-new { color: #16a34a; font-weight: bold; }
-        .op-sign { color: #2563eb; font-weight: bold; margin-right: 6px; }
+        .op-sign { color: #2563eb; font-weight: bold; margin-right: 4px; }
         .mini-one { font-size: 0.72em; vertical-align: super; color: #ea580c; font-weight: bold; }
 
         .legend {
@@ -249,7 +258,7 @@
             flex-direction: column;
             gap: 10px;
             overflow-y: auto;
-            max-height: 430px;
+            max-height: 290px;
             padding-right: 4px;
         }
         .step-card {
@@ -322,7 +331,7 @@
 <div class="app-container">
     <!-- LADO ESQUERDO: TECLADO -->
     <div class="calc-panel">
-        <input id="display" class="display" aria-label="Expressão matemática" autocomplete="off" placeholder="0" maxlength="150">
+        <input id="display" class="display" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" placeholder="0" maxlength="150">
 
         <div class="examples-bar">
             <span class="examples-label">Exemplos das aulas do Marcos Aba:</span>
@@ -359,7 +368,7 @@
             <button onclick="apagar()" aria-label="Apagar">⌫</button>
             <button onclick="digitar(',')">,</button>
         </div>
-        <div id="engineStatus" class="engine-badge">Modo: Caderno Visual (Todas as Operações)</div>
+        <div id="engineStatus" class="engine-badge">Atalhos: Enter calcula · Esc limpa</div>
     </div>
 
     <!-- LADO DIREITO: CADERNO -->
@@ -370,7 +379,7 @@
             <button class="tab" onclick="trocarModo('praticar', this)">Praticar</button>
         </div>
 
-        <div id="notebookContent" aria-live="polite">
+        <div id="notebookContent">
             <div class="step-card">
                 <b>Escolha qualquer exemplo do Marcos Aba ao lado</b> ou digite sua própria conta e aperte <b>=</b>.<br><br>
                 Cada operação (+, −, ×, ÷ e %) desenha a conta armada na lousa e explica um passo por vez, sem termos difíceis.
@@ -412,13 +421,6 @@
         }
     }
 
-    function destacarChip(ex) {
-        document.querySelectorAll(".chip").forEach(btn => {
-            const ativo = Boolean(ex) && btn.getAttribute("onclick")?.includes(`'${ex}'`);
-            btn.classList.toggle("active", ativo);
-        });
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
         const params = new URLSearchParams(window.location.search);
         const origem = params.get("origem");
@@ -434,13 +436,39 @@
     });
 
     window.addEventListener("pywebviewready", () => {
-        document.getElementById("engineStatus").innerText = "Lousa Didática • Modo Caderno";
+        document.getElementById("engineStatus").innerText = "Atalhos: Enter calcula · Esc limpa";
     });
 
+    // Substitui *, / e . por símbolos matemáticos, bloqueia letras, operadores e vírgulas repetidas
     display.addEventListener('input', () => {
+        const cursorAntes = display.selectionStart;
+        const antesDoCursor = display.value.slice(0, cursorAntes);
+
+        const limparTexto = (txt) => {
+            let limpo = txt
+                .replace(/\*/g, '×')
+                .replace(/\//g, '÷')
+                .replace(/\./g, ',')
+                .replace(/[^0-9,+\-×÷% ]/g, '')
+                .replace(/([+\-×÷%][\s+\-×÷%]*([+\-×÷%]))/g, '$2');
+
+            // Garante no máximo uma vírgula por número
+            return limpo.replace(/[0-9,]+/g, (num) => {
+                const i = num.indexOf(',');
+                if (i === -1) return num;
+                return num.slice(0, i + 1) + num.slice(i + 1).replace(/,/g, '');
+            });
+        };
+
+        const convertido = limparTexto(display.value);
+        if (display.value !== convertido) {
+            const novoCursor = limparTexto(antesDoCursor).length;
+            display.value = convertido;
+            display.setSelectionRange(novoCursor, novoCursor);
+        }
+
         expressao = display.value;
         concluido = false;
-        destacarChip(expressao);
     });
 
     document.addEventListener('keydown', e => {
@@ -459,32 +487,33 @@
     });
 
     function usarExemplo(ex) {
-        expressao = ex;
-        display.value = ex;
-        concluido = false;
-        destacarChip(ex);
-        calcular();
+        expressao = ex; display.value = ex; concluido = false; calcular();
     }
+
     function digitar(valor) {
+        const ehOperador = /^[+×÷%\-]$/.test(valor);
+
         if (concluido) {
-            expressao = /^[+×÷%\-]$/.test(valor) ? formatar(resultadoCorreto) + valor : valor;
-        } else if (expressao.length < 150) expressao += valor;
+            expressao = ehOperador ? formatar(resultadoCorreto) + valor : (valor === ',' ? '0,' : valor);
+        } else if (expressao.length < 150) {
+            if (ehOperador && /[+×÷%\-]$/.test(expressao)) {
+                expressao = expressao.slice(0, -1) + valor;
+            } else if (valor === ',') {
+                const partes = expressao.split(/[+×÷%\-]/);
+                const numeroAtual = partes[partes.length - 1];
+                if (numeroAtual.includes(',')) return;
+                expressao += numeroAtual === '' ? '0,' : ',';
+            } else {
+                expressao += valor;
+            }
+        }
         concluido = false;
         display.value = expressao;
-        destacarChip(expressao);
     }
-    function apagar() {
-        concluido = false;
-        expressao = expressao.slice(0, -1);
-        display.value = expressao;
-        destacarChip(expressao);
-    }
+
+    function apagar() { concluido = false; expressao = expressao.slice(0, -1); display.value = expressao; }
     function limpar() {
-        expressao = "";
-        display.value = "";
-        concluido = false;
-        passosAtuais = [];
-        destacarChip("");
+        expressao = ""; display.value = ""; concluido = false; passosAtuais = [];
         document.getElementById("notebookContent").innerHTML =
             `<div class="step-card">Caderno limpo! Escolha uma conta ao lado e aperte <b>=</b>.</div>`;
     }
@@ -759,8 +788,8 @@
                     texto: `Multiplicar <b>${intA} × ${intB}</b> significa somar o número <b>${intA}</b> exatamente <b>${intB} vezes</b>.`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Entendendo ${intA} × ${intB}</span></div>
-                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;">
-                            ${Array(intB).fill(`<span class="d-active">${intA}</span>`).join(" + ")}
+                        <div class="chalkboard wrap-center" style="font-size:1.3rem;">
+                            ${Array(intB).fill(`<span class="d-active">${intA}</span>`).join(" <span>+</span> ")}
                         </div>${LEGENDA}</div>`
                 });
 
@@ -773,8 +802,8 @@
                         texto: `Somando o <b>${k}º</b> pacote: <b>${anterior} + ${intA} = ${acumulado}</b>.`,
                         board: `<div class="board-wrapper">
                             <div class="board-header"><span>Soma passo a passo (${k} de ${intB})</span></div>
-                            <div class="chalkboard" style="font-size:1.45rem;text-align:center;">
-                                ${anterior} + <span class="d-active">${intA}</span> = <span class="d-new">${acumulado}</span>
+                            <div class="chalkboard wrap-center" style="font-size:1.45rem;">
+                                <span>${anterior}</span> <span>+</span> <span class="d-active">${intA}</span> <span>=</span> <span class="d-new">${acumulado}</span>
                             </div>${LEGENDA}</div>`
                     });
                 }
@@ -788,9 +817,9 @@
                     texto: `Em vez de somar o <b>${intA}</b> ${intB} vezes seguidas, usamos a <b>âncora do 5</b>: quebramos o <b>${intB}</b> em <b>5 + ${resto}</b>!`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Quebrando ${intA} × ${intB} (Âncora do 5)</span></div>
-                        <div class="chalkboard" style="font-size:1.25rem;text-align:center;line-height:1.9;">
+                        <div class="chalkboard wrap-center" style="font-size:1.25rem;flex-direction:column;">
                             <div><span class="d-active">${intA} × 5</span> <span class="op-sign">+</span> <span class="d-carry">${intA} × ${resto}</span></div>
-                            <div style="font-size:1rem;color:#64748b;">(${intA} repetido 5 vezes) + (${intA} repetido ${resto} ${resto === 1 ? "vez" : "vezes"})</div>
+                            <div style="font-size:0.95rem;color:#64748b;">(${intA} repetido 5 vezes) + (${intA} repetido ${resto} ${resto === 1 ? "vez" : "vezes"})</div>
                         </div>${LEGENDA}</div>`
                 });
 
@@ -798,8 +827,8 @@
                     texto: `<b>1ª parte (a fácil):</b> quanto é <b>${intA} × 5</b>? É <b>${parte1}</b>.`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Resolvendo a 1ª parte</span></div>
-                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;line-height:1.8;">
-                            <div><span class="d-active">${Array(5).fill(intA).join(" + ")}</span> = <span class="d-new">${parte1}</span></div>
+                        <div class="chalkboard wrap-center" style="font-size:1.3rem;">
+                            <span class="d-active">${Array(5).fill(intA).join(" + ")}</span> <span>=</span> <span class="d-new">${parte1}</span>
                         </div>${LEGENDA}</div>`
                 });
 
@@ -808,8 +837,8 @@
                     texto: `<b>2ª parte (o que sobrou):</b> agora fazemos <b>${intA} × ${resto}</b> = <b>${parte2}</b>.`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Resolvendo a 2ª parte</span></div>
-                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;line-height:1.8;">
-                            <div><span class="d-carry">${Array(resto).fill(intA).join(" + ")}</span> = <span class="d-new">${parte2}</span></div>
+                        <div class="chalkboard wrap-center" style="font-size:1.3rem;">
+                            <span class="d-carry">${Array(resto).fill(intA).join(" + ")}</span> <span>=</span> <span class="d-new">${parte2}</span>
                         </div>${LEGENDA}</div>`
                 });
 
@@ -817,8 +846,8 @@
                     texto: `<b>Passo final:</b> agora basta juntar os dois pedaços: <b>${parte1} + ${parte2} = ${totalFinal}</b>!`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Juntando os dois pedaços</span></div>
-                        <div class="chalkboard" style="font-size:1.55rem;text-align:center;">
-                            <span class="d-active">${parte1}</span> + <span class="d-carry">${parte2}</span> = <span class="d-new">${totalFinal}</span>
+                        <div class="chalkboard wrap-center" style="font-size:1.55rem;">
+                            <span class="d-active">${parte1}</span> <span>+</span> <span class="d-carry">${parte2}</span> <span>=</span> <span class="d-new">${totalFinal}</span>
                         </div>${LEGENDA}</div>`
                 });
             }
@@ -913,8 +942,8 @@
                     texto: `Agora devolvemos a vírgula! Contamos <b>${totalDec} ${totalDec === 1 ? "casa" : "casas"}</b> da direita para a esquerda em <b>${intA * intB}</b>: fica <b>${comVirgula}</b>${mudou ? ` (os zeros finais depois da vírgula podem sair, ficando <b>${finalLimpo}</b>)` : ""}.`,
                     board: `<div class="board-wrapper">
                         <div class="board-header"><span>Devolvendo a vírgula (${totalDec} ${totalDec === 1 ? "casa" : "casas"})</span></div>
-                        <div class="chalkboard" style="text-align:center;">
-                            ${parteInt}<span class="d-zero">,</span><span class="d-active">${parteDec}</span>${mudou ? ` = <span class="d-new">${finalLimpo}</span>` : ""}
+                        <div class="chalkboard wrap-center">
+                            <span>${parteInt}</span><span class="d-zero">,</span><span class="d-active">${parteDec}</span>${mudou ? ` <span>=</span> <span class="d-new">${finalLimpo}</span>` : ""}
                         </div>${LEGENDA}</div>`
                 });
             }
@@ -1227,3 +1256,4 @@
 </script>
 </body>
 </html>
+
