@@ -95,6 +95,11 @@
             transition: 0.15s;
         }
         .chip:hover { border-color: #0d9488; color: #0f766e; background: #f0fdfa; }
+        .chip.active {
+            background: #0d9488;
+            color: #ffffff;
+            border-color: #0d9488;
+        }
 
         .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         .keypad button {
@@ -244,7 +249,7 @@
             flex-direction: column;
             gap: 10px;
             overflow-y: auto;
-            max-height: 290px;
+            max-height: 430px;
             padding-right: 4px;
         }
         .step-card {
@@ -365,7 +370,7 @@
             <button class="tab" onclick="trocarModo('praticar', this)">Praticar</button>
         </div>
 
-        <div id="notebookContent">
+        <div id="notebookContent" aria-live="polite">
             <div class="step-card">
                 <b>Escolha qualquer exemplo do Marcos Aba ao lado</b> ou digite sua própria conta e aperte <b>=</b>.<br><br>
                 Cada operação (+, −, ×, ÷ e %) desenha a conta armada na lousa e explica um passo por vez, sem termos difíceis.
@@ -407,6 +412,13 @@
         }
     }
 
+    function destacarChip(ex) {
+        document.querySelectorAll(".chip").forEach(btn => {
+            const ativo = Boolean(ex) && btn.getAttribute("onclick")?.includes(`'${ex}'`);
+            btn.classList.toggle("active", ativo);
+        });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
         const params = new URLSearchParams(window.location.search);
         const origem = params.get("origem");
@@ -425,7 +437,11 @@
         document.getElementById("engineStatus").innerText = "Lousa Didática • Modo Caderno";
     });
 
-    display.addEventListener('input', () => { expressao = display.value; concluido = false; });
+    display.addEventListener('input', () => {
+        expressao = display.value;
+        concluido = false;
+        destacarChip(expressao);
+    });
 
     document.addEventListener('keydown', e => {
         if (e.target.id === 'respUsuario') {
@@ -443,17 +459,32 @@
     });
 
     function usarExemplo(ex) {
-        expressao = ex; display.value = ex; concluido = false; calcular();
+        expressao = ex;
+        display.value = ex;
+        concluido = false;
+        destacarChip(ex);
+        calcular();
     }
     function digitar(valor) {
         if (concluido) {
             expressao = /^[+×÷%\-]$/.test(valor) ? formatar(resultadoCorreto) + valor : valor;
         } else if (expressao.length < 150) expressao += valor;
-        concluido = false; display.value = expressao;
+        concluido = false;
+        display.value = expressao;
+        destacarChip(expressao);
     }
-    function apagar() { concluido = false; expressao = expressao.slice(0, -1); display.value = expressao; }
+    function apagar() {
+        concluido = false;
+        expressao = expressao.slice(0, -1);
+        display.value = expressao;
+        destacarChip(expressao);
+    }
     function limpar() {
-        expressao = ""; display.value = ""; concluido = false; passosAtuais = [];
+        expressao = "";
+        display.value = "";
+        concluido = false;
+        passosAtuais = [];
+        destacarChip("");
         document.getElementById("notebookContent").innerHTML =
             `<div class="step-card">Caderno limpo! Escolha uma conta ao lado e aperte <b>=</b>.</div>`;
     }
@@ -721,13 +752,80 @@
         const intB = Number(strOrigB.replace(".", ""));
 
         if (totalDec === 0 && intA < 10 && intB < 10) {
-            const rep = Array(intB).fill(intA).join(" + ");
-            passos.push({
-                texto: `Multiplicar <b>${intA} × ${intB}</b> significa somar o número <b>${intA}</b> exatamente <b>${intB} vezes</b>.`,
-                board: `<div class="board-wrapper"><div class="board-header"><span>Entendendo ${intA} × ${intB}</span></div>
-                        <div class="chalkboard" style="font-size:1.25rem;text-align:center;">${rep} = <span class="d-new">${intA * intB}</span></div></div>`
-            });
-            if (negativo) passos.push({ tipo: "highlight", texto: `Sinal diferente dá negativo: <b>${formatar(res)}</b>.` });
+            const totalFinal = intA * intB;
+
+            if (intB <= 5) {
+                passos.push({
+                    texto: `Multiplicar <b>${intA} × ${intB}</b> significa somar o número <b>${intA}</b> exatamente <b>${intB} vezes</b>.`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Entendendo ${intA} × ${intB}</span></div>
+                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;">
+                            ${Array(intB).fill(`<span class="d-active">${intA}</span>`).join(" + ")}
+                        </div>${LEGENDA}</div>`
+                });
+
+                let acumulado = intA;
+                for (let k = 2; k <= intB; k++) {
+                    const anterior = acumulado;
+                    acumulado += intA;
+                    passos.push({
+                        tipo: k === intB ? "" : "highlight",
+                        texto: `Somando o <b>${k}º</b> pacote: <b>${anterior} + ${intA} = ${acumulado}</b>.`,
+                        board: `<div class="board-wrapper">
+                            <div class="board-header"><span>Soma passo a passo (${k} de ${intB})</span></div>
+                            <div class="chalkboard" style="font-size:1.45rem;text-align:center;">
+                                ${anterior} + <span class="d-active">${intA}</span> = <span class="d-new">${acumulado}</span>
+                            </div>${LEGENDA}</div>`
+                    });
+                }
+            } else {
+                const resto = intB - 5;
+                const parte1 = intA * 5;
+                const parte2 = intA * resto;
+
+                passos.push({
+                    tipo: "zero-step",
+                    texto: `Em vez de somar o <b>${intA}</b> ${intB} vezes seguidas, usamos a <b>âncora do 5</b>: quebramos o <b>${intB}</b> em <b>5 + ${resto}</b>!`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Quebrando ${intA} × ${intB} (Âncora do 5)</span></div>
+                        <div class="chalkboard" style="font-size:1.25rem;text-align:center;line-height:1.9;">
+                            <div><span class="d-active">${intA} × 5</span> <span class="op-sign">+</span> <span class="d-carry">${intA} × ${resto}</span></div>
+                            <div style="font-size:1rem;color:#64748b;">(${intA} repetido 5 vezes) + (${intA} repetido ${resto} ${resto === 1 ? "vez" : "vezes"})</div>
+                        </div>${LEGENDA}</div>`
+                });
+
+                passos.push({
+                    texto: `<b>1ª parte (a fácil):</b> quanto é <b>${intA} × 5</b>? É <b>${parte1}</b>.`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Resolvendo a 1ª parte</span></div>
+                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;line-height:1.8;">
+                            <div><span class="d-active">${Array(5).fill(intA).join(" + ")}</span> = <span class="d-new">${parte1}</span></div>
+                        </div>${LEGENDA}</div>`
+                });
+
+                passos.push({
+                    tipo: "highlight",
+                    texto: `<b>2ª parte (o que sobrou):</b> agora fazemos <b>${intA} × ${resto}</b> = <b>${parte2}</b>.`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Resolvendo a 2ª parte</span></div>
+                        <div class="chalkboard" style="font-size:1.3rem;text-align:center;line-height:1.8;">
+                            <div><span class="d-carry">${Array(resto).fill(intA).join(" + ")}</span> = <span class="d-new">${parte2}</span></div>
+                        </div>${LEGENDA}</div>`
+                });
+
+                passos.push({
+                    texto: `<b>Passo final:</b> agora basta juntar os dois pedaços: <b>${parte1} + ${parte2} = ${totalFinal}</b>!`,
+                    board: `<div class="board-wrapper">
+                        <div class="board-header"><span>Juntando os dois pedaços</span></div>
+                        <div class="chalkboard" style="font-size:1.55rem;text-align:center;">
+                            <span class="d-active">${parte1}</span> + <span class="d-carry">${parte2}</span> = <span class="d-new">${totalFinal}</span>
+                        </div>${LEGENDA}</div>`
+                });
+            }
+
+            if (negativo) {
+                passos.push({ tipo: "highlight", texto: `Sinal diferente dá negativo: <b>${formatar(res)}</b>.` });
+            }
             return { sucesso: true, resultado: res, extra: "", passos };
         }
 

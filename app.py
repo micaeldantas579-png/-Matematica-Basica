@@ -39,7 +39,7 @@ def formatar_base(base_str, tipo):
 
 
 def gerar_conta_lousa(fase_id, item):
-    """Retorna uma expressão simples que a Lousa Didática consegue armar."""
+    """Retorna a conta armada e um rótulo claro se for uma etapa auxiliar."""
     if fase_id == "1":
         base = item["base"]
         exp = item["expoente"]
@@ -47,26 +47,26 @@ def gerar_conta_lousa(fase_id, item):
         if exp <= 1:
             return None
         if tipo in ("inteiro", "decimal"):
-            return f"{base}×{base}"
+            return {"conta": f"{base}×{base}", "rotulo": f"1ª etapa de ({base})^{exp}"}
         _, den = base.split("/")
-        return f"{den}×{den}"
+        return {"conta": f"{den}×{den}", "rotulo": f"Denominador de ({base})^{exp}"}
 
     if fase_id == "2":
         exps = item["expoentes"]
         regra = item["regra"]
         if regra == "multiplicacao":
-            return f"{exps[0]}+{exps[1]}"
+            return {"conta": f"{exps[0]}+{exps[1]}", "rotulo": "Soma dos expoentes"}
         if regra == "divisao":
-            return f"{exps[0]}-{exps[1]}"
-        return f"{exps[0]}×{exps[1]}"
+            return {"conta": f"{exps[0]}-{exps[1]}", "rotulo": "Subtração dos expoentes"}
+        return {"conta": f"{exps[0]}×{exps[1]}", "rotulo": "Multiplicação dos expoentes"}
 
     if fase_id == "3":
         tipo = item["tipo"]
         if tipo in ("inteiro", "decimal"):
             r = item["raiz"]
-            return f"{r}×{r}"
+            return {"conta": f"{r}×{r}", "rotulo": f"Prova real de √{item['radicando']}"}
         _, den = item["raiz"].split("/")
-        return f"{den}×{den}"
+        return {"conta": f"{den}×{den}", "rotulo": "Prova real do denominador"}
 
     return None
 
@@ -490,7 +490,8 @@ class Api:
             for fid in FASES_IDS:
                 if fid in salvos and isinstance(salvos[fid], dict):
                     estados[fid].update(salvos[fid])
-        except (OSError, json.JSONDecodeError, TypeError):
+                    estados[fid]["erros"] = min(int(estados[fid].get("erros", 0)), 3)
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
             pass
         return estados
 
@@ -504,7 +505,8 @@ class Api:
     def _montar_sugestao_lacuna(self, fid, est, item):
         if est.get("socorros_seguidos", 0) < 2:
             return None
-        conta = gerar_conta_lousa(fid, item) or "27×23"
+        info_lousa = gerar_conta_lousa(fid, item)
+        conta = info_lousa["conta"] if info_lousa else "27×23"
         return {
             "mensagem": (
                 "Percebi que você precisou da Dica Final 2 vezes seguidas. "
@@ -616,7 +618,7 @@ class Api:
             return {"status": "invalido", "mensagem": "Esta questão já foi concluída!"}
 
         erros_antes = est["erros"]
-        est["erros"] += 1
+        est["erros"] = min(est["erros"] + 1, 3)
         item = est["exercicios"][est["indice"]]
         _, mensagem = self._avaliar(item, None, est["erros"])
 
@@ -689,7 +691,7 @@ class Api:
         else:
             erros_antes = est["erros"]
             est["ultima_resposta"] = texto
-            est["erros"] += 1
+            est["erros"] = min(est["erros"] + 1, 3)
             if erros_antes < 3 and est["erros"] >= 3:
                 est["socorros_seguidos"] = est.get("socorros_seguidos", 0) + 1
             self._salvar_progresso()
